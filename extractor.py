@@ -1,4 +1,5 @@
 from music21 import converter, tempo
+import math
 
 def calculate_playing_speed(midi_file):
     score = converter.parse(midi_file, quantizePost=True)
@@ -18,9 +19,36 @@ def calculate_playing_speed(midi_file):
     
     playing_speed = (60 / bpm) * (1 / total_notes) * total_beats
     return playing_speed
-    
+
+
+def calculate_pitch_entropy(midi_file):
+    '''
+    Shannon entropy formula applied to pitches
+    '''
+    score = converter.parse(midi_file, quantizePost=True)
+
+    pitch_occurrences = {}
+    total_occurrences = 0
+
+    # Calculate how many times a pitch shows up in the music (such as A2 or C4)
+    for note in score.recurse().notes:
+        for pitch in note.pitches:
+            if pitch.nameWithOctave not in pitch_occurrences:
+                pitch_occurrences[pitch.nameWithOctave] = 1
+            else:
+                pitch_occurrences[pitch.nameWithOctave] += 1
+            total_occurrences += 1
+
+    sum = 0
+    for pitch in pitch_occurrences:
+        pitch_probability = pitch_occurrences[pitch] / total_occurrences
+        sum += pitch_probability * math.log2(pitch_probability)
+    return -sum
+
+
 def log_to_file(content):
     print(content)
+
 
 bwv_941_playing_speed = calculate_playing_speed("midis/bwv_941.mid")
 grieg_playing_speed = calculate_playing_speed("midis/grieg_op12_no1.mid")
@@ -29,3 +57,12 @@ liszt_playing_speed = calculate_playing_speed("midis/liszt_s172_no4.mid")
 print(f"BWV 941 playing speed: {bwv_941_playing_speed}")
 print(f"Grieg Op12 No1 playing speed: {grieg_playing_speed}")
 print(f"Liszt S172 No4 playing speed: {liszt_playing_speed}")
+print("-"*50)
+
+bwv_941_pitch_entropy = calculate_pitch_entropy("midis/bwv_941.mid")
+grieg_pitch_entropy = calculate_pitch_entropy("midis/grieg_op12_no1.mid")
+liszt_pitch_entropy = calculate_pitch_entropy("midis/liszt_s172_no4.mid")
+
+print(f"BWV 941 pitch entropy: {bwv_941_pitch_entropy}")
+print(f"Grieg Op12 No1 pitch entropy: {grieg_pitch_entropy}")
+print(f"Liszt S172 No4 pitch entropy: {liszt_pitch_entropy}")
