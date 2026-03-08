@@ -1,4 +1,4 @@
-from music21 import converter, tempo
+from music21 import converter, tempo, analysis
 import math
 
 def calculate_playing_speed(midi_file):
@@ -7,7 +7,7 @@ def calculate_playing_speed(midi_file):
 
     if metronome_marks:
         bpm = metronome_marks[0].getQuarterBPM()
-    else:        
+    else:
         log_to_file(f"Could not calculate playing speed for {midi_file}. Reason: No Metronome Mark")
         return None
     
@@ -46,23 +46,54 @@ def calculate_pitch_entropy(midi_file):
     return -sum
 
 
+def calculate_pitch_range(midi_file):
+    '''
+    Returns the difference between the largest and smallest
+    pitches found in the midi file.
+    '''
+    score = converter.parse(midi_file, quantizePost=True)
+
+    ambitus = analysis.discrete.Ambitus()
+    pitch_span = ambitus.getPitchSpan(score)
+    if not pitch_span:
+        log_to_file(f"Could not calculate pitch range for {midi_file}. Reason: No pitch found")
+
+    min_pitch = pitch_span[0].midi
+    max_pitch = pitch_span[1].midi
+
+    return max_pitch - min_pitch
+
+
 def log_to_file(content):
     print(content)
 
 
-bwv_941_playing_speed = calculate_playing_speed("midis/bwv_941.mid")
-grieg_playing_speed = calculate_playing_speed("midis/grieg_op12_no1.mid")
-liszt_playing_speed = calculate_playing_speed("midis/liszt_s172_no4.mid")
+BWV_941_MIDI = "midis/bwv_941.mid"
+GRIEG_OP12_NO1_MIDI = "midis/grieg_op12_no1.mid"
+LISZT_S172_NO4_MIDI = "midis/liszt_s172_no4.mid"
+
+bwv_941_playing_speed = calculate_playing_speed(BWV_941_MIDI)
+grieg_playing_speed = calculate_playing_speed(GRIEG_OP12_NO1_MIDI)
+liszt_playing_speed = calculate_playing_speed(LISZT_S172_NO4_MIDI)
 
 print(f"BWV 941 playing speed: {bwv_941_playing_speed}")
 print(f"Grieg Op12 No1 playing speed: {grieg_playing_speed}")
 print(f"Liszt S172 No4 playing speed: {liszt_playing_speed}")
 print("-"*50)
 
-bwv_941_pitch_entropy = calculate_pitch_entropy("midis/bwv_941.mid")
-grieg_pitch_entropy = calculate_pitch_entropy("midis/grieg_op12_no1.mid")
-liszt_pitch_entropy = calculate_pitch_entropy("midis/liszt_s172_no4.mid")
+bwv_941_pitch_entropy = calculate_pitch_entropy(BWV_941_MIDI)
+grieg_pitch_entropy = calculate_pitch_entropy(GRIEG_OP12_NO1_MIDI)
+liszt_pitch_entropy = calculate_pitch_entropy(LISZT_S172_NO4_MIDI)
 
 print(f"BWV 941 pitch entropy: {bwv_941_pitch_entropy}")
 print(f"Grieg Op12 No1 pitch entropy: {grieg_pitch_entropy}")
 print(f"Liszt S172 No4 pitch entropy: {liszt_pitch_entropy}")
+print("-"*50)
+
+bwv_941_pitch_range = calculate_pitch_range(BWV_941_MIDI)
+grieg_pitch_range = calculate_pitch_range(GRIEG_OP12_NO1_MIDI)
+liszt_pitch_range = calculate_pitch_range(LISZT_S172_NO4_MIDI)
+
+print(f"BWV 941 pitch range: {bwv_941_pitch_range}")
+print(f"Grieg Op12 No1 pitch range: {grieg_pitch_range}")
+print(f"Liszt S172 No4 pitch range: {liszt_pitch_range}")
