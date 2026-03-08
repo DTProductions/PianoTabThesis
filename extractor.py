@@ -64,6 +64,22 @@ def calculate_pitch_range(midi_file):
     return max_pitch - min_pitch
 
 
+def calculate_average_pitch(midi_file):
+    '''
+    Returns the average midi value of all notes in the midi file
+    '''
+    score = converter.parse(midi_file, quantizePost=True)
+
+    total = 0
+    notes_count = 0
+    for note in score.recurse().notes:
+        for pitch in note.pitches:
+            total += pitch.midi
+            notes_count += 1
+
+    return total / notes_count
+
+
 def log_to_file(content):
     print(content)
 
@@ -93,7 +109,17 @@ print("-"*50)
 bwv_941_pitch_range = calculate_pitch_range(BWV_941_MIDI)
 grieg_pitch_range = calculate_pitch_range(GRIEG_OP12_NO1_MIDI)
 liszt_pitch_range = calculate_pitch_range(LISZT_S172_NO4_MIDI)
+print("-"*50)
 
 print(f"BWV 941 pitch range: {bwv_941_pitch_range}")
 print(f"Grieg Op12 No1 pitch range: {grieg_pitch_range}")
 print(f"Liszt S172 No4 pitch range: {liszt_pitch_range}")
+
+bwv_941_average_pitch = calculate_average_pitch(BWV_941_MIDI)
+grieg_average_pitch = calculate_average_pitch(GRIEG_OP12_NO1_MIDI)
+liszt_average_pitch = calculate_average_pitch(LISZT_S172_NO4_MIDI)
+print("-"*50)
+
+print(f"BWV 941 average pitch: {bwv_941_average_pitch}")
+print(f"Grieg Op12 No1 average pitch: {grieg_average_pitch}")
+print(f"Liszt S172 No4 average pitch: {liszt_average_pitch}")
