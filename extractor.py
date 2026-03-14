@@ -2,6 +2,10 @@ from music21 import converter, tempo, analysis
 import math
 
 def calculate_playing_speed(midi_file):
+    '''
+    Playing speed formula as proposed by Chiu and Chen in
+    "A Study on Difficulty Level Recognition of Piano Sheet Music"
+    '''
     score = converter.parse(midi_file, quantizePost=True)
     metronome_marks = score.recurse().getElementsByClass(tempo.MetronomeMark)
 
