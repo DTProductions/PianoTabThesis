@@ -1,7 +1,7 @@
 from music21 import converter, tempo, analysis
 import math
 
-def calculate_playing_speed(midi_file):
+def playing_speed(midi_file):
     '''
     Playing speed formula as proposed by Chiu and Chen in
     "A Study on Difficulty Level Recognition of Piano Sheet Music"
@@ -25,7 +25,7 @@ def calculate_playing_speed(midi_file):
     return playing_speed
 
 
-def calculate_pitch_entropy(midi_file):
+def pitch_entropy(midi_file):
     '''
     Shannon entropy formula applied to pitches
     '''
@@ -50,7 +50,7 @@ def calculate_pitch_entropy(midi_file):
     return -sum
 
 
-def calculate_pitch_range(midi_file):
+def pitch_range(midi_file):
     '''
     Returns the difference between the largest and smallest
     pitches found in the midi file.
@@ -68,7 +68,7 @@ def calculate_pitch_range(midi_file):
     return max_pitch - min_pitch
 
 
-def calculate_average_pitch(midi_file):
+def average_pitch(midi_file):
     '''
     Returns the average midi value of all notes in the midi file
     '''
