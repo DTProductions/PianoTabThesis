@@ -10,7 +10,7 @@ class FeatureExtractor():
         else:
             self.score = converter.parse(midi_file, quantizePost=True, quarterLengthDivisors=quantization)
 
-    def playing_speed(self):
+    def calc_playing_speed(self):
         '''
         Playing speed formula as proposed by Chiu and Chen in
         "A Study on Difficulty Level Recognition of Piano Sheet Music"
@@ -32,7 +32,7 @@ class FeatureExtractor():
         playing_speed = (60 / bpm) * (1 / total_notes) * total_beats
         return playing_speed
 
-    def pitch_entropy(self):
+    def calc_pitch_entropy(self):
         '''
         Shannon entropy formula applied to pitches
         '''
@@ -54,7 +54,7 @@ class FeatureExtractor():
             sum += pitch_probability * math.log2(pitch_probability)
         return -sum
 
-    def pitch_range(self):
+    def calc_pitch_range(self):
         '''
         Returns the difference between the largest and smallest
         pitches found in the midi file.
@@ -70,7 +70,7 @@ class FeatureExtractor():
 
         return max_pitch - min_pitch
 
-    def average_pitch(self):
+    def calc_average_pitch(self):
         '''
         Returns the average midi value of all notes in the midi file
         '''
@@ -83,12 +83,12 @@ class FeatureExtractor():
 
         return total / notes_count
     
-    def all_features(self):
+    def calc_all_features(self):
         extracted = {}
-        extracted["playing_speed"] = self.playing_speed()
-        extracted["pitch_entropy"] = self.pitch_entropy()
-        extracted["average_pitch"] = self.average_pitch()
-        extracted["pitch_range"] = self.pitch_range()
+        extracted["playing_speed"] = self.calc_playing_speed()
+        extracted["pitch_entropy"] = self.calc_pitch_entropy()
+        extracted["average_pitch"] = self.calc_average_pitch()
+        extracted["pitch_range"] = self.calc_pitch_range()
         return extracted
 
 
