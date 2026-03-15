@@ -1,41 +1,13 @@
-from features import playing_speed, pitch_entropy, pitch_range, average_pitch
+from features import FeatureExtractor
 
 BWV_941_MIDI = "midis/bwv_941.mid"
 GRIEG_OP12_NO1_MIDI = "midis/grieg_op12_no1.mid"
 LISZT_S172_NO4_MIDI = "midis/liszt_s172_no4.mid"
 
-bwv_941_playing_speed = playing_speed(BWV_941_MIDI)
-grieg_playing_speed = playing_speed(GRIEG_OP12_NO1_MIDI)
-liszt_playing_speed = playing_speed(LISZT_S172_NO4_MIDI)
+bwv_941 = FeatureExtractor(BWV_941_MIDI, (4,3))
+grieg_op_12_no1 = FeatureExtractor(GRIEG_OP12_NO1_MIDI, (4,3))
+liszt_s172_no4 = FeatureExtractor(LISZT_S172_NO4_MIDI, (4,3))
 
-print(f"BWV 941 playing speed: {bwv_941_playing_speed}")
-print(f"Grieg Op12 No1 playing speed: {grieg_playing_speed}")
-print(f"Liszt S172 No4 playing speed: {liszt_playing_speed}")
-print("-"*50)
-
-bwv_941_pitch_entropy = pitch_entropy(BWV_941_MIDI)
-grieg_pitch_entropy = pitch_entropy(GRIEG_OP12_NO1_MIDI)
-liszt_pitch_entropy = pitch_entropy(LISZT_S172_NO4_MIDI)
-
-print(f"BWV 941 pitch entropy: {bwv_941_pitch_entropy}")
-print(f"Grieg Op12 No1 pitch entropy: {grieg_pitch_entropy}")
-print(f"Liszt S172 No4 pitch entropy: {liszt_pitch_entropy}")
-print("-"*50)
-
-bwv_941_pitch_range = pitch_range(BWV_941_MIDI)
-grieg_pitch_range = pitch_range(GRIEG_OP12_NO1_MIDI)
-liszt_pitch_range = pitch_range(LISZT_S172_NO4_MIDI)
-print("-"*50)
-
-print(f"BWV 941 pitch range: {bwv_941_pitch_range}")
-print(f"Grieg Op12 No1 pitch range: {grieg_pitch_range}")
-print(f"Liszt S172 No4 pitch range: {liszt_pitch_range}")
-
-bwv_941_average_pitch = average_pitch(BWV_941_MIDI)
-grieg_average_pitch = average_pitch(GRIEG_OP12_NO1_MIDI)
-liszt_average_pitch = average_pitch(LISZT_S172_NO4_MIDI)
-print("-"*50)
-
-print(f"BWV 941 average pitch: {bwv_941_average_pitch}")
-print(f"Grieg Op12 No1 average pitch: {grieg_average_pitch}")
-print(f"Liszt S172 No4 average pitch: {liszt_average_pitch}")
+print(f"BWV 941{bwv_941.all_features()}")
+print(f"GRIEG OP12 NO1: {grieg_op_12_no1.all_features()}")
+print(f"LISZT S172 NO4: {liszt_s172_no4.all_features()}")
