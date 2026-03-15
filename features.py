@@ -8,9 +8,9 @@ class FeatureExtractor():
     def __init__(self, midi_file, quantization=None):
         self.filename = midi_file
         if not quantization:
-            self.score = converter.parse(midi_file, quantizePost=False)
+            self.score = converter.parse(midi_file, quantizePost=False, forceSource=True)
         else:
-            self.score = converter.parse(midi_file, quantizePost=True, quarterLengthDivisors=quantization)
+            self.score = converter.parse(midi_file, quantizePost=True, quarterLengthDivisors=quantization, forceSource=True)
 
     def calc_playing_speed(self):
         '''
