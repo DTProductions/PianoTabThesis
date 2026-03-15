@@ -1,4 +1,7 @@
 from features import FeatureExtractor
+import logging
+
+logging.basicConfig(filename="extraction.log", level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 
 BWV_941_MIDI = "midis/bwv_941.mid"
 GRIEG_OP12_NO1_MIDI = "midis/grieg_op12_no1.mid"

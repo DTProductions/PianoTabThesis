@@ -1,6 +1,8 @@
 from music21 import converter, tempo, analysis
 import math
+import logging
 
+logger = logging.getLogger(__name__)
 
 class FeatureExtractor():
     def __init__(self, midi_file, quantization=None):
@@ -20,7 +22,7 @@ class FeatureExtractor():
         if metronome_marks:
             bpm = metronome_marks[0].getQuarterBPM()
         else:
-            log_to_file(f"Could not calculate playing speed for {self.filename}. Reason: No Metronome Mark")
+            logger.warning(f"Could not calculate playing speed for {self.filename}. Reason: No Metronome Mark")
             return None
         
         total_beats = 0
@@ -62,7 +64,7 @@ class FeatureExtractor():
         ambitus = analysis.discrete.Ambitus()
         pitch_span = ambitus.getPitchSpan(self.score)
         if not pitch_span:
-            log_to_file(f"Could not calculate pitch range for {self.filename}. Reason: No pitch found")
+            logger.warning(f"Could not calculate pitch range for {self.filename}. Reason: No pitch found")
             return None
         
         min_pitch = pitch_span[0].midi
@@ -90,7 +92,3 @@ class FeatureExtractor():
         extracted["average_pitch"] = self.calc_average_pitch()
         extracted["pitch_range"] = self.calc_pitch_range()
         return extracted
-
-
-def log_to_file(content):
-    print(content)
