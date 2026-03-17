@@ -85,10 +85,21 @@ class FeatureExtractor():
 
         return total / notes_count
     
+    def calc_bpm(self):
+        metronome_marks = self.score.recurse().getElementsByClass(tempo.MetronomeMark)
+
+        if metronome_marks:
+            bpm = metronome_marks[0].getQuarterBPM()
+        else:
+            logger.warning(f"Could not calculate playing speed for {self.filename}. Reason: No Metronome Mark")
+            return None
+        return bpm
+    
     def calc_all_features(self):
         extracted = {}
         extracted["playing_speed"] = self.calc_playing_speed()
         extracted["pitch_entropy"] = self.calc_pitch_entropy()
         extracted["average_pitch"] = self.calc_average_pitch()
         extracted["pitch_range"] = self.calc_pitch_range()
+        extracted["bpm"] = self.calc_bpm()
         return extracted
