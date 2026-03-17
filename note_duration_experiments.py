@@ -5,6 +5,7 @@ import pathlib
 from multiprocessing import Pool
 import shutil
 import csv
+import polars as pl
 from domain.domain_classes import ExtractedNote
 
 
@@ -40,18 +41,34 @@ def extract_duration_mappings(midi_dir):
     return durations
 
 
-def display_histogram(durations):
-    plt.figure(figsize=(10,5))
-    plt.hist(durations, bins=100, color='skyblue', edgecolor='black')
-    plt.xlabel('Quarter Length')
-    plt.ylabel('Ocurrence')
-    plt.title('Note Durations')
-    plt.savefig("durations_histogram.png")
-    plt.show()
+def save_count_csv(source_file, output_file, col):
+    '''
+    Calculates the number of occurrences
+    each individual note value has
+    '''
+    query = pl.scan_csv(source_file, encoding="utf8").group_by(col).len("occurrences")
+    df = query.collect()
+    df.write_csv(output_file)
+
+
+def display_duration_histogram(source_file: str, title: str, x_lbl: str, y_lbl: str, bins=100):    
+    with open(source_file, "r"):
+        df = pl.read_csv(source_file, encoding="utf8")
+
+        durations = df["duration"].to_list()
+        occurrences = df["occurrences"].to_list()
+
+        plt.figure(figsize=(10,5))
+        plt.hist(durations, weights=occurrences, bins=bins, color="skyblue", edgecolor="black")
+        plt.xlabel(x_lbl)
+        plt.ylabel(y_lbl)
+        plt.title(title)
+        plt.savefig("durations_histogram.png")
+        plt.show()
 
 
 def save_notes_to_csv(save_path: str, extracted_notes: list[ExtractedNote]):
-    with open(save_path, "a", newline="") as output:
+    with open(save_path, "a", newline="", encoding="utf-8") as output:
         headers = ["piece", "midi", "duration"]
         output_writer = csv.DictWriter(output, headers)
 
@@ -79,6 +96,10 @@ def save_all_notes():
 
 
 if __name__ == "__main__":
+
+    save_count_csv("./dataset/metadata/notes.csv", "./dataset/metadata/duration_occurrences.csv", "duration")
+    display_duration_histogram("./dataset/metadata/duration_occurrences.csv", "Note Durations", "Quarter Length", "Ocurrence", [0, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16])    
+
     while True:
         response = input("Chunk dataset(Y, N)? ")
         if response in ["Y", "y", "N", "n"]:
