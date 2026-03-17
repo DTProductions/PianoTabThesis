@@ -1,6 +1,7 @@
 from music21 import converter, tempo, analysis
 import math
 import logging
+from music21.features.jSymbolic import MinimumNoteDurationFeature
 
 logger = logging.getLogger(__name__)
 
@@ -107,6 +108,13 @@ class FeatureExtractor():
 
         return total_beats / total_notes
     
+    def shortest_rhythm_value(self):
+        '''
+        Duration of the shortest note (in seconds).
+        '''
+        feature = MinimumNoteDurationFeature(self.score).extract()
+        return feature.vector[0]
+    
     def calc_all_features(self):
         extracted = {}
         extracted["playing_speed"] = self.calc_playing_speed()
@@ -115,4 +123,5 @@ class FeatureExtractor():
         extracted["pitch_range"] = self.calc_pitch_range()
         extracted["bpm"] = self.calc_bpm()
         extracted["average_note_duration"] = self.calc_average_note_duration()
+        extracted["shortest_rhythm_value"] = self.shortest_rhythm_value()
         return extracted
