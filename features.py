@@ -130,6 +130,13 @@ class FeatureExtractor():
                 note_pitches.append(pitch.midi)
         return np.std(note_pitches)
     
+    def pitch_class_deviation(self):
+        pitch_classes = []
+        for note in self.score.recurse().notes:
+            for pitch in note.pitches:
+                pitch_classes.append(pitch.pitchClass)
+        return np.std(pitch_classes)
+
     def calc_all_features(self):
         extracted = {}
         extracted["playing_speed"] = self.calc_playing_speed()
@@ -141,4 +148,5 @@ class FeatureExtractor():
         extracted["shortest_rhythm_value"] = self.shortest_rhythm_value()
         extracted["duration_deviation"] = self.note_duration_standard_deviation()
         extracted["pitch_value_deviation"] = self.pitch_value_deviation()
+        extracted["pitch_class_deviation"] = self.pitch_class_deviation()
         return extracted
