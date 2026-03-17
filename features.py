@@ -95,6 +95,18 @@ class FeatureExtractor():
             return None
         return bpm
     
+    def calc_average_note_duration(self):
+        '''
+        Returns the average duration (in beats) of all notes in the midi file
+        '''
+        total_beats = 0
+        total_notes = 0
+        for note in self.score.recurse().notes:
+            total_beats += note.quarterLength * len(note.pitches)
+            total_notes += len(note.pitches)
+
+        return total_beats / total_notes
+    
     def calc_all_features(self):
         extracted = {}
         extracted["playing_speed"] = self.calc_playing_speed()
@@ -102,4 +114,5 @@ class FeatureExtractor():
         extracted["average_pitch"] = self.calc_average_pitch()
         extracted["pitch_range"] = self.calc_pitch_range()
         extracted["bpm"] = self.calc_bpm()
+        extracted["average_note_duration"] = self.calc_average_note_duration()
         return extracted
