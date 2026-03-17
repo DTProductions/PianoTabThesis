@@ -1,7 +1,7 @@
 from music21 import converter, tempo, analysis
 import math
 import logging
-from music21.features.jSymbolic import MinimumNoteDurationFeature
+from music21.features.jSymbolic import MinimumNoteDurationFeature, VariabilityOfNoteDurationFeature
 
 logger = logging.getLogger(__name__)
 
@@ -115,6 +115,13 @@ class FeatureExtractor():
         feature = MinimumNoteDurationFeature(self.score).extract()
         return feature.vector[0]
     
+    def note_duration_standard_deviation(self):
+        '''
+        Standard deviation of note durations in seconds.
+        '''
+        feature = VariabilityOfNoteDurationFeature(self.score).extract()
+        return feature.vector[0]
+    
     def calc_all_features(self):
         extracted = {}
         extracted["playing_speed"] = self.calc_playing_speed()
@@ -124,4 +131,5 @@ class FeatureExtractor():
         extracted["bpm"] = self.calc_bpm()
         extracted["average_note_duration"] = self.calc_average_note_duration()
         extracted["shortest_rhythm_value"] = self.shortest_rhythm_value()
+        extracted["duration_deviation"] = self.note_duration_standard_deviation()
         return extracted
