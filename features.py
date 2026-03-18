@@ -136,6 +136,16 @@ class FeatureExtractor():
             for pitch in note.pitches:
                 pitch_classes.append(pitch.pitchClass)
         return np.std(pitch_classes)
+    
+    def key_signature(self):
+        '''
+        Returns the key signature for the piece formatted as a number,
+        where negative numbers mean a key composed of flats and
+        positive numbers a key composed of sharps. E.g. if the key
+        is detected as G major, then it returns +1; if E flat major then -3,
+        and so on.
+        '''
+        return self.score.analyze("key").sharps
 
     def calc_all_features(self):
         extracted = {}
@@ -149,4 +159,5 @@ class FeatureExtractor():
         extracted["duration_deviation"] = self.note_duration_standard_deviation()
         extracted["pitch_value_deviation"] = self.pitch_value_deviation()
         extracted["pitch_class_deviation"] = self.pitch_class_deviation()
+        extracted["key_signature"] = self.key_signature()
         return extracted
