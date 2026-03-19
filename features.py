@@ -88,12 +88,15 @@ class FeatureExtractor():
         return total / notes_count
     
     def calc_bpm(self):
+        '''
+        BPM per quarter note.
+        '''
         metronome_marks = self.score.recurse().getElementsByClass(tempo.MetronomeMark)
 
         if metronome_marks:
             bpm = metronome_marks[0].getQuarterBPM()
         else:
-            logger.warning(f"Could not calculate playing speed for {self.filename}. Reason: No Metronome Mark")
+            logger.warning(f"Could not get BPM for {self.filename}. Reason: No Metronome Mark")
             return None
         return bpm
     
@@ -124,6 +127,9 @@ class FeatureExtractor():
         return feature.vector[0]
     
     def pitch_value_deviation(self):
+        '''
+        Standard deviation of all pitches in the music (calculated via each pitch's midi value).
+        '''
         note_pitches = []
         for note in self.score.recurse().notes:
             for pitch in note.pitches:
@@ -131,6 +137,12 @@ class FeatureExtractor():
         return np.std(note_pitches)
     
     def pitch_class_deviation(self):
+        '''
+        Standard deviation of all pitch classes in the music, whereby the
+        pitch class is represented as a number where C = 0, Db = 1, E = 2 and so forth,
+        up until B = 11. As such, octaves are ignored, and only pitches themselves
+        from C to B are considered.
+        '''
         pitch_classes = []
         for note in self.score.recurse().notes:
             for pitch in note.pitches:
