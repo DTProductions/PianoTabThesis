@@ -14,7 +14,7 @@ class FeatureExtractor():
         else:
             self.score = converter.parse(midi_file, quantizePost=True, quarterLengthDivisors=quantization, forceSource=True)
 
-    def calc_playing_speed(self):
+    def playing_speed(self):
         '''
         Playing speed formula as proposed by Chiu and Chen in
         "A Study on Difficulty Level Recognition of Piano Sheet Music"
@@ -36,7 +36,7 @@ class FeatureExtractor():
         playing_speed = (60 / bpm) * (1 / total_notes) * total_beats
         return playing_speed
 
-    def calc_pitch_entropy(self):
+    def pitch_entropy(self):
         '''
         Shannon entropy formula applied to pitches
         '''
@@ -58,7 +58,7 @@ class FeatureExtractor():
             sum += pitch_probability * math.log2(pitch_probability)
         return -sum
 
-    def calc_pitch_range(self):
+    def pitch_range(self):
         '''
         Returns the difference between the largest and smallest
         pitches found in the midi file.
@@ -74,7 +74,7 @@ class FeatureExtractor():
 
         return max_pitch - min_pitch
 
-    def calc_average_pitch(self):
+    def average_pitch(self):
         '''
         Returns the average midi value of all notes in the midi file
         '''
@@ -87,7 +87,7 @@ class FeatureExtractor():
 
         return total / notes_count
     
-    def calc_bpm(self):
+    def bpm_per_quarter(self):
         '''
         BPM per quarter note.
         '''
@@ -100,7 +100,7 @@ class FeatureExtractor():
             return None
         return bpm
     
-    def calc_average_note_duration(self):
+    def average_note_duration(self):
         '''
         Returns the average duration (in beats) of all notes in the midi file
         '''
@@ -161,12 +161,12 @@ class FeatureExtractor():
 
     def calc_all_features(self):
         extracted = {}
-        extracted["playing_speed"] = self.calc_playing_speed()
-        extracted["pitch_entropy"] = self.calc_pitch_entropy()
-        extracted["average_pitch"] = self.calc_average_pitch()
-        extracted["pitch_range"] = self.calc_pitch_range()
-        extracted["bpm"] = self.calc_bpm()
-        extracted["average_note_duration"] = self.calc_average_note_duration()
+        extracted["playing_speed"] = self.playing_speed()
+        extracted["pitch_entropy"] = self.pitch_entropy()
+        extracted["average_pitch"] = self.average_pitch()
+        extracted["pitch_range"] = self.pitch_range()
+        extracted["bpm"] = self.bpm_per_quarter()
+        extracted["average_note_duration"] = self.average_note_duration()
         extracted["shortest_rhythm_value"] = self.shortest_rhythm_value()
         extracted["duration_deviation"] = self.note_duration_standard_deviation()
         extracted["pitch_value_deviation"] = self.pitch_value_deviation()
