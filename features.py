@@ -30,8 +30,13 @@ class FeatureExtractor():
         total_beats = 0
         total_notes = 0
         for note in self.score.recurse().notes:
-            total_beats += note.quarterLength * len(note.pitches)
-            total_notes += len(note.pitches)
+            if note.isChord:
+                for chord_note in note:
+                    total_beats += chord_note.quarterLength
+                    total_notes += 1
+            else:
+                total_beats += note.quarterLength
+                total_notes += 1
         
         playing_speed = (60 / bpm) * (1 / total_notes) * total_beats
         return playing_speed
@@ -107,8 +112,13 @@ class FeatureExtractor():
         total_beats = 0
         total_notes = 0
         for note in self.score.recurse().notes:
-            total_beats += note.quarterLength * len(note.pitches)
-            total_notes += len(note.pitches)
+            if note.isChord:
+                for chord_note in note:
+                    total_beats += chord_note.quarterLength
+                    total_notes += 1
+            else:
+                total_beats += note.quarterLength
+                total_notes += 1
 
         return total_beats / total_notes
     
