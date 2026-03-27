@@ -3,6 +3,7 @@ import csv
 import pathlib
 import json
 import logging
+import sys
 from multiprocessing import Process
 from helpers.constants import EXTRACTED_FEATURES_CSV_PATH
 
@@ -20,6 +21,18 @@ HEADERS = ["piece",
     "pitch_value_deviation",
     "pitch_class_deviation",
     "key_signature"]
+
+
+def merge_feature_csv_files(files, output_file: str):
+    '''
+    Merges extrated features' csvs into a single csv file.
+    '''
+    write_features_header(output_file)
+    with open(output_file, "a") as merged:
+        for file in files:
+            with open(file, "r") as opened_file:
+                next(opened_file)
+                merged.writelines(opened_file)
 
 
 def load_piano_syllabus_grades():
@@ -78,15 +91,37 @@ def extract_dataset_features(midi_dir: str, output_path: str, quantization_setup
     print(f"Dataset feature extraction for {midi_dir} has finished.")
 
 
+def main():
+    if len(sys.argv) != 2:
+        print("Wrong argument count. Usage: python dataset_extractor [extract, join]")
+        return
+
+    if sys.argv[1] == "extract":
+        print("Initializing chunk extraction")
+        
+        logging.basicConfig(filename="extraction.log", level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+
+        processes = []
+        for i in range(1,41):
+            # Extraction without quantization
+            process = Process(target=extract_dataset_features, args=(f"./dataset/mid/chunk{i}/", f"./dataset/mid/chunk{i}/features.csv", None))
+            process.start()
+            processes.append(process)
+
+        for started_process in processes:
+            started_process.join()
+        
+    elif sys.argv[1] == "merge":
+        print("Joining features")
+
+        csv_paths = []
+        for i in range(1,41):
+            csv_paths.append(f"./dataset/mid/chunk{i}/features.csv")
+
+        merge_feature_csv_files(csv_paths, EXTRACTED_FEATURES_CSV_PATH)
+    else:
+        print("Invalid arguments. Usage: python dataset_extractor.py [extract, merge]")
+    
+
 if __name__ == "__main__":
-    logging.basicConfig(filename="extraction.log", level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
-
-    processes = []
-    for i in range(1,41):
-        # Extraction without quantization
-        process = Process(target=extract_dataset_features, args=(f"./dataset/mid/chunk{i}/", f"./dataset/mid/chunk{i}/features.csv", None))
-        process.start()
-        processes.append(process)
-
-    for started_process in processes:
-        started_process.join()
+    main()
