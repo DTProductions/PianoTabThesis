@@ -28,9 +28,9 @@ def merge_feature_csv_files(files, output_file: str):
     Merges extrated features' csvs into a single csv file.
     '''
     write_features_header(output_file)
-    with open(output_file, "a") as merged:
+    with open(output_file, "a", encoding="utf8") as merged:
         for file in files:
-            with open(file, "r") as opened_file:
+            with open(file, "r", encoding="utf8") as opened_file:
                 next(opened_file)
                 merged.writelines(opened_file)
 
@@ -49,13 +49,13 @@ def load_piano_syllabus_grades():
 
 
 def write_features_header(output_file: str):
-    with open(output_file, "w", newline="") as output:
+    with open(output_file, "w", newline="", encoding="utf8") as output:
         output_writer = csv.DictWriter(output, HEADERS)
         output_writer.writeheader()
 
 
 def save_features_csv(feature_rows, output_file: str):
-    with open(output_file, "a", newline="") as output:
+    with open(output_file, "a", newline="", encoding="utf8") as output:
         output_writer = csv.DictWriter(output, HEADERS)
 
         for piece in feature_rows:
@@ -76,6 +76,9 @@ def extract_dataset_features(midi_dir: str, output_path: str, quantization_setup
     midi_folder = pathlib.Path(midi_dir)
     for path in midi_folder.iterdir():
         if path.is_file():
+            if path.suffix != ".mid":
+                continue
+
             extractor = FeatureExtractor(path, quantization=quantization_setup)
 
             extracted = extractor.calc_all_features()

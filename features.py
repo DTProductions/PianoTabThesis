@@ -171,15 +171,15 @@ class FeatureExtractor():
 
     def calc_all_features(self):
         extracted = {}
-        extracted["playing_speed"] = self.playing_speed()
-        extracted["pitch_entropy"] = self.pitch_entropy()
-        extracted["average_pitch"] = self.average_pitch()
+        extracted["playing_speed"] = float(self.playing_speed())
+        extracted["pitch_entropy"] = float(self.pitch_entropy())
+        extracted["average_pitch"] = float(self.average_pitch())
         extracted["pitch_range"] = self.pitch_range()
         extracted["bpm"] = self.bpm_per_quarter()
-        extracted["average_note_duration"] = self.average_note_duration()
-        extracted["shortest_rhythm_value"] = self.shortest_rhythm_value()
-        extracted["duration_deviation"] = self.note_duration_standard_deviation()
-        extracted["pitch_value_deviation"] = self.pitch_value_deviation()
-        extracted["pitch_class_deviation"] = self.pitch_class_deviation()
+        extracted["average_note_duration"] = float(self.average_note_duration())
+        extracted["shortest_rhythm_value"] = float(self.shortest_rhythm_value())
+        extracted["duration_deviation"] = float(self.note_duration_standard_deviation())
+        extracted["pitch_value_deviation"] = float(self.pitch_value_deviation())
+        extracted["pitch_class_deviation"] = float(self.pitch_class_deviation())
         extracted["key_signature"] = self.key_signature()
         return extracted
