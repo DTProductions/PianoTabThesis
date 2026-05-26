@@ -95,25 +95,30 @@ def extract_dataset_features(midi_dir: str, output_path: str, quantization_setup
 
 
 def main():
-    if len(sys.argv) != 2:
-        print("Wrong argument count. Usage: python dataset_extractor [extract, join]")
+    if len(sys.argv) < 2 or len(sys.argv) > 3:
+        print("Wrong argument count. Usage: python dataset_extractor [extract [-q], join]")
         return
 
     if sys.argv[1] == "extract":
+        quantization = None
+        if len(sys.argv) == 3:
+            if sys.argv[2] != "-q":
+                print("Wrong arguments. Usage: python dataset_extractor [extract [-q], join]")
+                return
+            else:
+                quantization = (8,)
         print("Initializing chunk extraction")
         
         logging.basicConfig(filename="extraction.log", level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 
         processes = []
         for i in range(1,41):
-            # Extraction without quantization
-            process = Process(target=extract_dataset_features, args=(f"./dataset/mid/chunk{i}/", f"./dataset/mid/chunk{i}/features.csv", None))
+            process = Process(target=extract_dataset_features, args=(f"./dataset/mid/chunk{i}/", f"./dataset/mid/chunk{i}/features.csv", quantization))
             process.start()
             processes.append(process)
 
         for started_process in processes:
             started_process.join()
-        
     elif sys.argv[1] == "merge":
         print("Joining features")
 
@@ -123,7 +128,7 @@ def main():
 
         merge_feature_csv_files(csv_paths, EXTRACTED_FEATURES_CSV_PATH)
     else:
-        print("Invalid arguments. Usage: python dataset_extractor.py [extract, merge]")
+        print("Invalid arguments. Usage: python dataset_extractor.py [extract [-q], join]")
     
 
 if __name__ == "__main__":
