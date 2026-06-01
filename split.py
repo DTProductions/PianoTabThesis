@@ -1,4 +1,4 @@
-from helpers.constants import EXPERIMENT_TRAIN_SPLIT_CSV, EXPERIMENT_TEST_SPLIT_CSV, EXTRACTED_FEATURES_CSV_PATH, OG_SPLITS
+from helpers.constants import EXPERIMENT_TRAIN_SPLIT_CSV, EXPERIMENT_TEST_SPLIT_CSV, PROCESSED_FEATURES_CSV, OG_SPLITS
 import json
 import polars as pl
 from dataset_extractor import write_features_header, save_features_csv
@@ -12,7 +12,7 @@ def generate_splits_csv():
     Both files contain the calculated features, and the test set csv contains both
     test and validation sets from the original dataset.
     '''
-    features = pl.read_csv(EXTRACTED_FEATURES_CSV_PATH, encoding="utf8")
+    features = pl.read_csv(PROCESSED_FEATURES_CSV, encoding="utf8")
     
     with open(OG_SPLITS, "r") as splits_file:
         og_splits = json.load(splits_file)

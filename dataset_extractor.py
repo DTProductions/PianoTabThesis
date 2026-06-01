@@ -5,7 +5,7 @@ import json
 import logging
 import sys
 from multiprocessing import Process
-from helpers.constants import EXTRACTED_FEATURES_CSV_PATH
+from helpers.constants import EXTRACTED_FEATURES_CSV_PATH, PROCESSED_FEATURES_CSV
 
 
 HEADERS = ["piece",
@@ -94,16 +94,48 @@ def extract_dataset_features(midi_dir: str, output_path: str, quantization_setup
     print(f"Dataset feature extraction for {midi_dir} has finished.")
 
 
+def clean_float_data(source: str, output: str):
+    '''Processes the extracted dataset's floating point numerical data.
+    
+    Rounds all numbers to a maximum of 5 decimal digits, removes trailing zeroes
+    and turns floating point numbers with all zeroes as decimal digits into integers
+    (100.00 to 100, for instance).
+    '''
+
+    # These columns contain only integers and strings, hence will be ignored
+    IGNORED_COLUMNS = {
+        "ps_grade",
+        "piece",
+        "pitch_range",
+        "key_signature"
+    }
+
+    with open(source, "r", newline="", encoding="utf8") as source_file:
+        reader = csv.DictReader(source_file)
+        
+        with open(output, "w", newline="", encoding="utf8") as output_file:
+            writer = csv.DictWriter(output_file, fieldnames=reader.fieldnames)
+            writer.writeheader()
+
+            for row in reader:
+                for column, value in row.items():
+                    if column in IGNORED_COLUMNS:
+                        continue
+
+                    row[column] = f"{float(value):.5f}".rstrip("0").rstrip(".")
+                writer.writerow(row)
+
+
 def main():
     if len(sys.argv) < 2 or len(sys.argv) > 3:
-        print("Wrong argument count. Usage: python dataset_extractor [extract [-q], join]")
+        print("Wrong argument count. Usage: python dataset_extractor [extract [-q], merge, process]")
         return
 
     if sys.argv[1] == "extract":
         quantization = None
         if len(sys.argv) == 3:
             if sys.argv[2] != "-q":
-                print("Wrong arguments. Usage: python dataset_extractor [extract [-q], join]")
+                print("Wrong arguments. Usage: python dataset_extractor [extract [-q], merge, process]")
                 return
             else:
                 quantization = (8,)
@@ -127,8 +159,12 @@ def main():
             csv_paths.append(f"./dataset/mid/chunk{i}/features.csv")
 
         merge_feature_csv_files(csv_paths, EXTRACTED_FEATURES_CSV_PATH)
+    elif sys.argv[1] == "process":
+        print("Processing and cleaning extracted data")
+        clean_float_data(EXTRACTED_FEATURES_CSV_PATH, PROCESSED_FEATURES_CSV)
+        print(f"Data succefully processed, saved to {PROCESSED_FEATURES_CSV}")
     else:
-        print("Invalid arguments. Usage: python dataset_extractor.py [extract [-q], join]")
+        print("Invalid arguments. Usage: python dataset_extractor.py [extract [-q], merge, process]")
     
 
 if __name__ == "__main__":
