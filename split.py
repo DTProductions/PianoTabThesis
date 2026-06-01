@@ -12,7 +12,8 @@ def generate_splits_csv():
     Both files contain the calculated features, and the test set csv contains both
     test and validation sets from the original dataset.
     '''
-    features = pl.read_csv(PROCESSED_FEATURES_CSV, encoding="utf8")
+    columns = pl.read_csv(PROCESSED_FEATURES_CSV, n_rows=0).columns
+    features = pl.read_csv(PROCESSED_FEATURES_CSV, encoding="utf8", schema_overrides={col: pl.String for col in columns})
     
     with open(OG_SPLITS, "r") as splits_file:
         og_splits = json.load(splits_file)

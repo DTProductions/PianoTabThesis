@@ -5,7 +5,7 @@ from helpers.conversion import generate_html_table, generate_markdown_table
 
 def generate_html_split(source: str, output: str):
     '''Generates an HTML table from a given split csv'''
-    csv = pd.read_csv(source).drop(columns=["piece"])
+    csv = pd.read_csv(source, dtype=str).drop(columns=["piece"])
     generate_html_table(csv, output)
 
 
@@ -13,7 +13,7 @@ def generate_individual_htmls(source: str, output_root: str):
     '''Generates individual html tables for all records in a split csv
     and saves all to the **output_root** path.
     '''
-    csv = pd.read_csv(source)
+    csv = pd.read_csv(source, dtype=str)
     for i in range(len(csv)):
         # iloc[[i]] used to ensure DataFrame is returned instead of Series
         single_record_df = csv.iloc[[i]]
@@ -25,7 +25,7 @@ def generate_individual_htmls(source: str, output_root: str):
 
 def generate_markdown_split(source: str, output: str):
     '''Generates a plain markdown table from a given split csv'''
-    csv = pd.read_csv(source).drop(columns=["piece"])
+    csv = pd.read_csv(source, dtype=str).drop(columns=["piece"])
     generate_markdown_table(csv, output)
 
 
@@ -33,7 +33,7 @@ def generate_individual_markdowns(source: str, output_root: str):
     '''Generates individual markdown tables for each record in a split csv
     and saves all to the **output_root** path.
     '''
-    csv = pd.read_csv(source)
+    csv = pd.read_csv(source, dtype=str)
     for i in range(len(csv)):
         # iloc[[i]] used to ensure DataFrame is returned instead of Series
         single_record_df = csv.iloc[[i]]
