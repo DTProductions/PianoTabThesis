@@ -162,7 +162,7 @@ def main():
     elif sys.argv[1] == "process":
         print("Processing and cleaning extracted data")
         clean_float_data(EXTRACTED_FEATURES_CSV_PATH, PROCESSED_FEATURES_CSV)
-        print(f"Data succefully processed, saved to {PROCESSED_FEATURES_CSV}")
+        print(f"Data successfully processed, processed data saved to {PROCESSED_FEATURES_CSV}")
     else:
         print("Invalid arguments. Usage: python dataset_extractor.py [extract [-q], merge, process]")
     
