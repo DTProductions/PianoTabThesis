@@ -2,3 +2,6 @@
 __pycache__/
 *.md
 *.html
+benchmark/
+dataset/
+extraction.log
