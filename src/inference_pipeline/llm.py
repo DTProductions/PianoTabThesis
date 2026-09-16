@@ -98,7 +98,7 @@ class TransformersLLMClient(LLMClient):
         attention_mask = torch.ones_like(templated_tokens, device=self.model.device)
         past_key_values = copy.deepcopy(self.prefix_cache)
 
-        output_tokens = self.model.generate(input_ids=templated_tokens, attention_mask=attention_mask, past_key_values=past_key_values, max_new_tokens=20)
+        output_tokens = self.model.generate(input_ids=templated_tokens, attention_mask=attention_mask, past_key_values=past_key_values, max_new_tokens=20, do_sample=False)
         output_tokens = output_tokens[0][templated_tokens.shape[1]:]
 
         response = self.tokenizer.decode(output_tokens, skip_special_tokens=True)
