@@ -1,6 +1,6 @@
 import matplotlib.pyplot as plt
 import polars as pl
-from helpers.constants import NOTE_OCURRENCES_CSV_PATH, NOTE_DURATION_HISTOGRAM_PATH
+from feature_extraction.helpers.constants import NOTE_OCURRENCES_CSV_PATH, NOTE_DURATION_HISTOGRAM_PATH
 
 
 def display_duration_histogram(source_file: str, title: str, x_lbl: str, y_lbl: str, bins=100, to_max=False):

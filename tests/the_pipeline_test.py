@@ -1,5 +1,5 @@
-from orchestrator import Pipeline
-from serialization import PromptInformation, InferenceCheckpoint, UniquePrefixes, ResponseInformation
+from inference_pipeline.orchestrator import Pipeline
+from inference_pipeline.serialization import PromptInformation, InferenceCheckpoint, UniquePrefixes, ResponseInformation
 from pathlib import Path
 import pandas as pd
 import pytest

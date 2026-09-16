@@ -1,6 +1,6 @@
 import pandas as pd
-import helpers.constants as constants
-from helpers.conversion import generate_html_table, generate_markdown_table
+import feature_extraction.helpers.constants as constants
+from feature_extraction.helpers.conversion import generate_html_table, generate_markdown_table
 
 
 def generate_html_split(source: str, output: str):

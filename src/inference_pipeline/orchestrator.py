@@ -1,12 +1,12 @@
 import pandas as pd
-from augmentation import TableAugmenter
-from sampling import TableSampler
-from serialization import UniquePrefixes, PromptInformation, GeneratedPrompt, PredictionQueryBuilder, InferenceCheckpoint
-from vectors import QdrantTableVectorStore, SentenceTransformersEncoder
+from inference_pipeline.augmentation import TableAugmenter
+from inference_pipeline.sampling import TableSampler
+from inference_pipeline.serialization import UniquePrefixes, PromptInformation, GeneratedPrompt, PredictionQueryBuilder, InferenceCheckpoint
+from inference_pipeline.vectors import QdrantTableVectorStore, SentenceTransformersEncoder
 import json
 from huggingface_hub import login
 from datetime import datetime
-from llm import LlamaLLMClient, TransformersLLMClient
+from inference_pipeline.llm import LlamaLLMClient, TransformersLLMClient
 
 class Pipeline():
     def __init__(self, model: str, use_4_bit_quantization=False):

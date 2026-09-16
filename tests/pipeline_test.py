@@ -1,10 +1,10 @@
-from vectors import QdrantTableVectorStore, SentenceTransformersEncoder
-from llm import TransformersLLMClient
+from inference_pipeline.vectors import QdrantTableVectorStore, SentenceTransformersEncoder
+from inference_pipeline.llm import TransformersLLMClient
 import pandas as pd
-from augmentation import TableAugmenter
+from inference_pipeline.augmentation import TableAugmenter
 import pytest
 import json
-from augmentation import ColumnStatistics
+from inference_pipeline.augmentation import ColumnStatistics
 
 #def sampling_returns_different_tables_given_completelly_different_queries():
 #sampling_returns_same_table_given_same_query

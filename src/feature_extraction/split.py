@@ -1,7 +1,7 @@
-from helpers.constants import EXPERIMENT_TRAIN_SPLIT_CSV, EXPERIMENT_TEST_SPLIT_CSV, PROCESSED_FEATURES_CSV, OG_SPLITS
+from feature_extraction.helpers.constants import EXPERIMENT_TRAIN_SPLIT_CSV, EXPERIMENT_TEST_SPLIT_CSV, PROCESSED_FEATURES_CSV, OG_SPLITS
 import json
 import polars as pl
-from dataset_extractor import write_features_header, save_features_csv
+from feature_extraction.dataset_extractor import write_features_header, save_features_csv
 
 
 def generate_splits_csv():

@@ -3,9 +3,8 @@ import pathlib
 from multiprocessing import Pool
 import csv
 import polars as pl
-from domain.extracted_note import ExtractedNote
-from helpers.constants import NOTE_OCURRENCES_CSV_PATH, NOTES_CSV_PATH
-
+from feature_extraction.domain.extracted_note import ExtractedNote
+from feature_extraction.helpers.constants import NOTE_OCURRENCES_CSV_PATH, NOTES_CSV_PATH
 
 HEADERS = ["piece", "midi", "duration"]
 

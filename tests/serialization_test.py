@@ -1,9 +1,9 @@
-from sampling import TableSampler
-from vectors import QdrantTableVectorStore, SentenceTransformersEncoder
-from llm import TransformersLLMClient
+from inference_pipeline.sampling import TableSampler
+from inference_pipeline.vectors import QdrantTableVectorStore, SentenceTransformersEncoder
+from inference_pipeline.llm import TransformersLLMClient
 import pandas as pd
-from serialization import table_to_markdown, generate_prefix, PromptInformation, GeneratedPrompt, ResponseInformation, UniquePrefixes, InferenceCheckpoint
-from augmentation import TableAugmenter
+from inference_pipeline.serialization import table_to_markdown, generate_prefix, PromptInformation, GeneratedPrompt, ResponseInformation, UniquePrefixes, InferenceCheckpoint
+from inference_pipeline.augmentation import TableAugmenter
 import pytest
 import json
 from pathlib import Path

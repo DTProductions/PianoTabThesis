@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 import json
-from llm import LLMClient
+from inference_pipeline.llm import LLMClient
 
 
 class ColumnStatistics:

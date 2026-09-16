@@ -1,6 +1,6 @@
 from autogluon.tabular import TabularPredictor, TabularDataset
 import sys
-from helpers.constants import EXPERIMENT_TRAIN_SPLIT_CSV, EXPERIMENT_TEST_SPLIT_CSV, REGRESSION_BENCHMARK_PATH, REGRESSION_LEADERBOARD_CSV
+from feature_extraction.helpers.constants import EXPERIMENT_TRAIN_SPLIT_CSV, EXPERIMENT_TEST_SPLIT_CSV, REGRESSION_BENCHMARK_PATH, REGRESSION_LEADERBOARD_CSV
 
 
 def regression_training(preset):

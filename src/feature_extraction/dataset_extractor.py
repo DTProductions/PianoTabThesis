@@ -1,11 +1,11 @@
-from features import FeatureExtractor
+from feature_extraction.features import FeatureExtractor
 import csv
 import pathlib
 import json
 import logging
 import sys
 from multiprocessing import Process
-from helpers.constants import EXTRACTED_FEATURES_CSV_PATH, PROCESSED_FEATURES_CSV
+from feature_extraction.helpers.constants import EXTRACTED_FEATURES_CSV_PATH, PROCESSED_FEATURES_CSV
 
 
 HEADERS = ["piece",

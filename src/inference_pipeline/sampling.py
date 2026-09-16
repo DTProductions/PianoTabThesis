@@ -1,8 +1,8 @@
 from sentence_transformers import SentenceTransformer
 from qdrant_client import QdrantClient
 from qdrant_client.models import PointStruct, Distance, VectorParams
-from llm import LLMClient
-from vectors import TableVectorStore
+from inference_pipeline.llm import LLMClient
+from inference_pipeline.vectors import TableVectorStore
 import pandas as pd
 
 class TableSampler:

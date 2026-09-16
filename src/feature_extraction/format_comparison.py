@@ -1,6 +1,6 @@
 from transformers import AutoTokenizer
 import pandas as pd
-from helpers.constants import EXPERIMENT_TRAIN_SPLIT_CSV
+from feature_extraction.helpers.constants import EXPERIMENT_TRAIN_SPLIT_CSV
 
 def html_markdown_token_comparison(model: str, element_count: int):
     tokenizer = AutoTokenizer.from_pretrained(model)

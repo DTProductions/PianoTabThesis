@@ -1,9 +1,9 @@
-from vectors import QdrantTableVectorStore, SentenceTransformersEncoder
-from llm import TransformersLLMClient
+from inference_pipeline.vectors import QdrantTableVectorStore, SentenceTransformersEncoder
+from inference_pipeline.llm import TransformersLLMClient
 import pandas as pd
 import pytest
-from sampling import TableSampler
-from serialization import table_to_markdown
+from inference_pipeline.sampling import TableSampler
+from inference_pipeline.serialization import table_to_markdown
 
 class TestTableSampler:
 
