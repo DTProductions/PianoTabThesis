@@ -6,15 +6,13 @@ class TestTransformersLLMClient:
     def test_prefix_prompt_matches_normal_prompt(self, model: str):
         llm_client = TransformersLLMClient(model_id=model)
 
-        prefix = "Here is a table containing piano difficulty information:\n..."# * 200
+        prefix = "Here is a table containing piano difficulty information:\n..."
 
         prompts = [
-            prefix + "\nWhat is the difficulty of piece TOTALLY RNADOM THINGS OVER HEREA?",
-            prefix + "\nWhat is the difficulty of piece B anything at this point to test?",
-            prefix + "\nWhat is the difficulty of piece How many tokens are HEEEEEEREEERERE?",
+            prefix + "\nWhat is the difficulty of piece A?",
+            prefix + "\nWhat is the difficulty of piece B?",
+            prefix + "\nWhat is the difficulty of piece C?",
         ]
-
-        print(llm_client.get_token_count(prompts[0]))
 
         llm_client.cache_prefix(prompts)
 
