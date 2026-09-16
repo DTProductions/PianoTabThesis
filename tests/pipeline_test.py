@@ -1,462 +1,381 @@
-from inference_pipeline.vectors import QdrantTableVectorStore, SentenceTransformersEncoder
-from inference_pipeline.llm import TransformersLLMClient
+from inference_pipeline.orchestrator import Pipeline
+from inference_pipeline.serialization import PromptInformation, InferenceCheckpoint, UniquePrefixes, ResponseInformation
+from pathlib import Path
 import pandas as pd
-from inference_pipeline.augmentation import TableAugmenter
 import pytest
-import json
-from inference_pipeline.augmentation import ColumnStatistics
 
-#def sampling_returns_different_tables_given_completelly_different_queries():
-#sampling_returns_same_table_given_same_query
-
-#sampling_returns_different_tables_given_completelly_different_queries("google/gemma-2-2b-it", "C:/Users/Diogo/Documents/FeatureExtractor/dataset/splits/experiment_train.csv")
-#sampling_returns_same_table_given_same_query("google/gemma-2-2b-it", "C:/Users/Diogo/Documents/FeatureExtractor/dataset/splits/experiment_train.csv")
-
-
-class TestColumnStatistics:
-    def test_column_statistics_with_distinct_int_inputs(self):
-        data = [1, 2, 3]
-        statistics = ColumnStatistics(data)
-
-        assert statistics.variance == pytest.approx(0.81649658092773)
-        assert statistics.cardinality == pytest.approx(1)
-        assert statistics.range == pytest.approx(2)
-        assert statistics.major == pytest.approx(0.33333333333)
-        assert statistics.change_rate == pytest.approx(1)
-
-    def test_column_statistics_with_distinct_float_inputs(self):
-        data = [0.45, 48.9, 150.8, 1800.1]
-        statistics = ColumnStatistics(data)
-
-        assert statistics.variance == pytest.approx(752.53605343448)
-        assert statistics.cardinality == pytest.approx(1)
-        assert statistics.range == pytest.approx(1799.65)
-        assert statistics.major == pytest.approx(0.25)
-        assert statistics.change_rate == pytest.approx(1)
-
-    def test_column_statistics_with_equal_int_inputs(self):
-        data = [1, 1, 1, 1, 1]
-        statistics = ColumnStatistics(data)
-
-        assert statistics.variance == pytest.approx(0)
-        assert statistics.cardinality == pytest.approx(0.2)
-        assert statistics.range == pytest.approx(0)
-        assert statistics.major == pytest.approx(1)
-        assert statistics.change_rate == pytest.approx(0)
-
-    def test_column_statistics_with_equal_float_inputs(self):
-        data = [12.55, 12.55, 12.55, 12.55, 12.55]
-        statistics = ColumnStatistics(data)
-
-        assert statistics.variance == pytest.approx(0)
-        assert statistics.cardinality == pytest.approx(0.2)
-        assert statistics.range == pytest.approx(0)
-        assert statistics.major == pytest.approx(1)
-        assert statistics.change_rate == pytest.approx(0)
-
-class TestTableAugmenter:
-    def test_prefix_text(self):
-        llm_client = TransformersLLMClient("google/gemma-2-2b-it")
-        augmenter = TableAugmenter(llm_client)
-
-        data = [
-            [1, 2, 3, 4, 5],
-            [6, 7, 8, 9, 10],
-            [11, 12, 13, 14, 15],
-            [16, 17, 18, 19, 20],
-            [21, 22, 23, 24, 25],
+class TestPipeline:
+    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it", "Qwen/Qwen3-4B-Instruct-2507", "mistralai/Mistral-7B-Instruct-v0.2"])
+    def test_checkpoint_initialization(self, model: str, tmp_path: Path):
+        train_columns = [
+            "pitch_range",
+            "bpm",
+            "average_pitch",
+            "duration",
+            "deviation",
+            "note_count",
+            "tempo_variation",
+            "pitch_entropy",
+            "rhythm_complexity",
+            "key_signature",
+            "shortest_note",
+            "average_duration",
+            "pitch_deviation",
+            "velocity",
+            "difficulty"
         ]
 
-        df = pd.DataFrame(data)
+        train_df = pd.DataFrame([
+            [12, 120.5, 64.2, 3.5, 4, 1.24, 85, 5.2, 0.71, 2.3, 2, 0.25, 0.41, 4.8, 78],
+            [18, 132.0, 67.8, 4.2, 6, 1.87, 102, 7.1, 0.83, 3.1, 4, 0.125, 0.38, 5.6, 82],
+            [9, 98.3, 59.4, 2.8, 3, 0.92, 64, 3.4, 0.62, 1.8, 0, 0.5, 0.44, 3.2, 71],
+            [24, 145.7, 71.3, 5.1, 8, 2.43, 137, 9.8, 0.91, 4.2, 6, 0.125, 0.35, 7.1, 88],
+            [15, 110.2, 62.7, 3.1, 5, 1.31, 91, 4.7, 0.76, 2.6, 3, 0.25, 0.39, 4.4, 75],
+            [21, 126.8, 69.1, 4.7, 7, 2.05, 119, 6.5, 0.85, 3.7, 5, 0.125, 0.37, 6.2, 84],
+            [7, 87.5, 55.8, 2.3, 2, 0.76, 52, 2.9, 0.54, 1.4, -2, 0.5, 0.47, 2.7, 68],
+            [27, 151.4, 73.6, 5.8, 9, 2.91, 148, 11.2, 0.94, 4.8, 7, 0.0625, 0.33, 8.3, 92],
+            [11, 105.6, 61.9, 2.9, 4, 1.08, 73, 3.8, 0.68, 2.1, 1, 0.25, 0.42, 3.9, 73],
+            [19, 138.9, 68.4, 4.4, 7, 1.96, 111, 7.8, 0.87, 3.5, 5, 0.125, 0.36, 6.5, 86],
+            [14, 116.7, 63.5, 3.6, 5, 1.42, 94, 5.1, 0.73, 2.8, 2, 0.25, 0.40, 4.7, 77],
+            [23, 143.2, 70.7, 5.3, 8, 2.57, 131, 9.1, 0.92, 4.4, 4, 0.125, 0.34, 7.6, 89],
+            [8, 92.4, 57.3, 2.5, 2, 0.81, 58, 3.1, 0.59, 1.6, -1, 0.5, 0.46, 2.9, 69],
+            [17, 129.5, 66.6, 4.0, 6, 1.73, 106, 6.9, 0.81, 3.3, 3, 0.25, 0.37, 5.8, 81],
+            [25, 147.8, 72.1, 5.6, 9, 2.74, 142, 10.4, 0.93, 4.6, 6, 0.0625, 0.32, 8.0, 91],
+        ], columns=train_columns)
 
-        assert augmenter.augment(df, 8000).startswith("augmentation info for the table:\n")
-
-    def test_statistics_serialization(self):
-        llm_client = TransformersLLMClient("google/gemma-2-2b-it")
-        augmenter = TableAugmenter(llm_client)
-
-        data = [
-            [1, 2, 3, 4, 5],
-            [6, 7, 8, 9, 10],
-            [11, 12, 13, 14, 15],
-            [16, 17, 18, 19, 20],
-            [21, 22, 23, 24, 25],
+        test_columns = [
+            "pitch_range",
+            "bpm",
+            "average_pitch",
+            "duration",
+            "deviation",
+            "note_count",
+            "tempo_variation",
+            "pitch_entropy",
+            "rhythm_complexity",
+            "key_signature",
+            "shortest_note",
+            "average_duration",
+            "pitch_deviation",
+            "velocity",
         ]
+        test_df = pd.DataFrame([
+            [10, 101.4, 60.8, 2.7, 3, 1.02, 69, 3.6, 0.65, 1.9, 1, 0.5, 0.43, 3.5],
+            [20, 134.6, 68.9, 4.5, 7, 2.11, 115, 7.4, 0.86, 3.6, 5, 0.125, 0.36, 6.7],
+            [13, 112.8, 63.1, 3.3, 5, 1.37, 88, 4.9, 0.74, 2.5, 2, 0.25, 0.40, 4.5],
+            [26, 149.3, 74.2, 5.9, 9, 2.88, 153, 10.7, 0.95, 4.9, 7, 0.0625, 0.31, 8.5],
+            [6, 83.7, 54.6, 2.1, 1, 0.63, 47, 2.4, 0.51, 1.2, -3, 0.5, 0.49, 2.2],
+        ], columns=test_columns)
 
-        df = pd.DataFrame(
-            data,
-            columns=["feature_a", "feature_b", "feature_c", "feature_d", "feature_e"]
+        prompts_output = tmp_path / "prompts.jsonl"
+        assert not prompts_output.exists()
+
+        responses_path = tmp_path / "responses"
+        responses_path.mkdir()
+        assert not any(path.is_file() for path in responses_path.iterdir())
+
+        prefixes_output = tmp_path / "prefixes.json"
+        assert not prefixes_output.exists()
+
+        checkpoint_output = tmp_path / "checkpoint.json"
+        assert not checkpoint_output.exists()
+
+        pipeline = Pipeline(model=model)
+        pipeline.initialize_checkpoint(
+            train=train_df,
+            test=test_df,
+            prompts_output=str(prompts_output),
+            responses_path=str(responses_path),
+            prefixes_output=str(prefixes_output),
+            checkpoint_output=str(checkpoint_output)
         )
 
-        augmentation = augmenter.augment(df, 8000)
+        assert prompts_output.exists()
+        assert prefixes_output.exists()
+        assert checkpoint_output.exists()
+        assert not any(path.is_file() for path in responses_path.iterdir())
 
-        json_part = augmentation.removeprefix("augmentation info for the table:\n")
-        parsed_json = json.loads(json_part)
+        loaded_prompts = PromptInformation.load_all(str(prompts_output))
+        assert len(loaded_prompts) == 5
 
-        for column in df.columns:
-            assert column in parsed_json
+        for prompt in loaded_prompts:
+            assert prompt.llm_id == pipeline.model_id
+            assert prompt.id >= 0
+            assert prompt.augmentation_token_count > 0
+            assert prompt.prompt_token_count > 0
+            assert prompt.query_token_count > 0
+            assert prompt.table_token_count > 0
+            assert len(prompt.generated_prompt.query.strip()) > 0
+            assert len(prompt.generated_prompt.augmentation.strip()) > 0
+            assert len(prompt.generated_prompt.prompt.strip()) > 0
+            assert len(prompt.generated_prompt.sampled_table.strip()) > 0
 
-            comparison_data = df[column].tolist()
-            statistics = ColumnStatistics(comparison_data)
+        assert len({prompt.id for prompt in loaded_prompts}) == len(loaded_prompts)
+        assert {prompt.id for prompt in loaded_prompts} == {0, 1, 2, 3, 4}
 
-            assert parsed_json[column]["variance"] == pytest.approx(statistics.variance)
-            assert parsed_json[column]["most_frequent_value_ratio"] == pytest.approx(statistics.major)
-            assert parsed_json[column]["range"] == pytest.approx(statistics.range)
-            assert parsed_json[column]["change_rate"] == pytest.approx(statistics.change_rate)
-            assert parsed_json[column]["cardinality"] == pytest.approx(statistics.cardinality)
+        loaded_prefixes = UniquePrefixes.load(str(prefixes_output))
+        assert len(loaded_prefixes.prefixes) > 0
 
-class TestSentenceTransformersEncoder:
-    def test_encode(self):
-        encoder = SentenceTransformersEncoder()
+        loaded_checkpoint = InferenceCheckpoint.load(str(checkpoint_output))
+        assert loaded_checkpoint.model_id == pipeline.model_id
+        assert len(loaded_checkpoint.completed_ids) == 0
+        assert loaded_checkpoint.prompt_informations == loaded_prompts
+        assert loaded_checkpoint.unique_prefixes == loaded_prefixes
+        assert loaded_checkpoint._prefixes_file == str(prefixes_output)
+        assert loaded_checkpoint._prompts_file == str(prompts_output)
+        assert loaded_checkpoint._responses_path == str(responses_path)
 
-        result = encoder.encode(["hello", "world"])
-
-        assert len(result) == 2
-        assert len(result[0]) == encoder.get_dimension()
-        assert len(result[1]) == encoder.get_dimension()
-
-    def test_get_dimension(self):
-        encoder = SentenceTransformersEncoder()
-        assert encoder.get_dimension() == 384
-
-class TestQdrantTableVectorStore():
-    def test_load_table_with_numbers(self):
-        encoder = SentenceTransformersEncoder()
-        vector_store = QdrantTableVectorStore(encoder=encoder)
-
-        seed_data = pd.DataFrame({
-            "pitch_range": [12, 18, 25, 31, 14],
-            "bpm": [80, 100, 120, 140, 90],
-            "average_pitch": [60, 64, 67, 72, 58],
-            "duration": [120, 180, 240, 300, 150],
-            "difficulty": [2.1, 4.5, 6.3, 8.7, 3.2],
-        })
-
-        vector_store.load_table(seed_data)
-
-        fetched_rows = vector_store.search_rows("random query", 50)
-
-        assert len(fetched_rows) == 5
-
-        for row in fetched_rows:
-            assert len(row) == 5
-
-            assert "pitch_range" in row
-            assert "bpm" in row
-            assert "average_pitch" in row
-            assert "duration" in row
-            assert "difficulty" in row
-
-            # Verify whether row exists on the seed data's dataframe.
-            assert (seed_data[list(row)] == pd.Series(row)).all(axis=1).any()
-        
-        fetched_columns = vector_store.search_columns("random query", 50)
-
-        assert len(fetched_columns) == 5
-
-        assert "pitch_range" in fetched_columns
-        assert "bpm" in fetched_columns
-        assert "average_pitch" in fetched_columns
-        assert "duration" in fetched_columns
-        assert "difficulty" in fetched_columns
-
-    def test_search_rows_with_different_limits(self):
-        encoder = SentenceTransformersEncoder()
-        vector_store = QdrantTableVectorStore(encoder=encoder)
-
-        seed_data = pd.DataFrame({
-            "pitch_range": [12, 18, 25, 31, 14],
-            "bpm": [80, 100, 120, 140, 90],
-            "average_pitch": [60, 64, 67, 72, 58],
-            "duration": [120, 180, 240, 300, 150],
-            "difficulty": [2.1, 4.5, 6.3, 8.7, 3.2],
-            "deviation": [52.1, 94.5, 16.3, 888.7, 43.2],
-        })
-
-        vector_store.load_table(seed_data)
-        for i in range(1, 6):
-            fetched_rows = vector_store.search_rows("random query", i)
-            assert len(fetched_rows) == i
-
-        fetched_rows = vector_store.search_rows("random query", 50)
-        assert len(fetched_rows) == 5
-        
-    def test_search_rows_with_different_queries(self):
-        encoder = SentenceTransformersEncoder()
-        vector_store = QdrantTableVectorStore(encoder=encoder)
-
-        seed_data = pd.DataFrame({
-            "pitch_range": [12, 18, 25, 31, 14],
-            "bpm": [80, 100, 120, 140, 90],
-            "average_pitch": [60, 64, 67, 72, 58],
-            "duration": [120, 180, 240, 300, 150],
-            "difficulty": [2.1, 4.5, 6.3, 8.7, 3.2],
-            "deviation": [52.1, 94.5, 16.3, 888.7, 43.2],
-        })
-
-        vector_store.load_table(seed_data)
-
-        queries = [
-            "What is machine learning?",
-            "What is the capital of Japan?",
-            "How can I bake a chocolate cake?",
-            "Why do cats purr?",
-            "What causes earthquakes?",
-            "Explain how TCP works",
+    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it", "Qwen/Qwen3-4B-Instruct-2507", "mistralai/Mistral-7B-Instruct-v0.2"])
+    def test_resume_checkpoint_single_time(self, model: str, tmp_path: Path):
+        train_columns = [
+            "pitch_range",
+            "bpm",
+            "average_pitch",
+            "duration",
+            "deviation",
+            "note_count",
+            "tempo_variation",
+            "pitch_entropy",
+            "rhythm_complexity",
+            "key_signature",
+            "shortest_note",
+            "average_duration",
+            "pitch_deviation",
+            "velocity",
+            "difficulty"
         ]
 
-        results = [vector_store.search_rows(query, 2) for query in queries]
-        for i, result in enumerate(results):
-            for previous_result in results[:i]:
-                assert result != previous_result
+        train_df = pd.DataFrame([
+            [12, 120.5, 64.2, 3.5, 4, 1.24, 85, 5.2, 0.71, 2.3, 2, 0.25, 0.41, 4.8, 78],
+            [18, 132.0, 67.8, 4.2, 6, 1.87, 102, 7.1, 0.83, 3.1, 4, 0.125, 0.38, 5.6, 82],
+            [9, 98.3, 59.4, 2.8, 3, 0.92, 64, 3.4, 0.62, 1.8, 0, 0.5, 0.44, 3.2, 71],
+            [24, 145.7, 71.3, 5.1, 8, 2.43, 137, 9.8, 0.91, 4.2, 6, 0.125, 0.35, 7.1, 88],
+            [15, 110.2, 62.7, 3.1, 5, 1.31, 91, 4.7, 0.76, 2.6, 3, 0.25, 0.39, 4.4, 75],
+            [21, 126.8, 69.1, 4.7, 7, 2.05, 119, 6.5, 0.85, 3.7, 5, 0.125, 0.37, 6.2, 84],
+            [7, 87.5, 55.8, 2.3, 2, 0.76, 52, 2.9, 0.54, 1.4, -2, 0.5, 0.47, 2.7, 68],
+            [27, 151.4, 73.6, 5.8, 9, 2.91, 148, 11.2, 0.94, 4.8, 7, 0.0625, 0.33, 8.3, 92],
+            [11, 105.6, 61.9, 2.9, 4, 1.08, 73, 3.8, 0.68, 2.1, 1, 0.25, 0.42, 3.9, 73],
+            [19, 138.9, 68.4, 4.4, 7, 1.96, 111, 7.8, 0.87, 3.5, 5, 0.125, 0.36, 6.5, 86],
+            [14, 116.7, 63.5, 3.6, 5, 1.42, 94, 5.1, 0.73, 2.8, 2, 0.25, 0.40, 4.7, 77],
+            [23, 143.2, 70.7, 5.3, 8, 2.57, 131, 9.1, 0.92, 4.4, 4, 0.125, 0.34, 7.6, 89],
+            [8, 92.4, 57.3, 2.5, 2, 0.81, 58, 3.1, 0.59, 1.6, -1, 0.5, 0.46, 2.9, 69],
+            [17, 129.5, 66.6, 4.0, 6, 1.73, 106, 6.9, 0.81, 3.3, 3, 0.25, 0.37, 5.8, 81],
+            [25, 147.8, 72.1, 5.6, 9, 2.74, 142, 10.4, 0.93, 4.6, 6, 0.0625, 0.32, 8.0, 91],
+        ], columns=train_columns)
 
-    def test_search_rows_with_equal_queries(self):
-        encoder = SentenceTransformersEncoder()
-        vector_store = QdrantTableVectorStore(encoder=encoder)
-        
-        seed_data = pd.DataFrame({
-            "pitch_range": [12, 18, 25, 31, 14],
-            "bpm": [80, 100, 120, 140, 90],
-            "average_pitch": [60, 64, 67, 72, 58],
-            "duration": [120, 180, 240, 300, 150],
-            "difficulty": [2.1, 4.5, 6.3, 8.7, 3.2],
-            "deviation": [52.1, 94.5, 16.3, 888.7, 43.2],
-        })
-        
-        vector_store.load_table(seed_data)
-        query  = "What is machine learning?"
-
-        first_result = vector_store.search_rows(query, 2)
-        for _ in range(10):
-            assert vector_store.search_rows(query, 2) == first_result                      
-
-    def test_search_columns_with_different_limits(self):
-        encoder = SentenceTransformersEncoder()
-        vector_store = QdrantTableVectorStore(encoder=encoder)
-
-        seed_data = pd.DataFrame({
-            "pitch_range": [12, 18, 25, 31, 14],
-            "bpm": [80, 100, 120, 140, 90],
-            "average_pitch": [60, 64, 67, 72, 58],
-            "duration": [120, 180, 240, 300, 150],
-            "difficulty": [2.1, 4.5, 6.3, 8.7, 3.2],
-            "deviation": [52.1, 94.5, 16.3, 888.7, 43.2],
-        })
-
-        vector_store.load_table(seed_data)
-        for i in range(1, 7):
-            fetched_columns = vector_store.search_columns("random query", i)
-            assert len(fetched_columns) == i
-
-        fetched_columns = vector_store.search_columns("random query", 50)
-        assert len(fetched_columns) == 6
-
-
-    def test_search_columns_with_different_queries(self):
-        encoder = SentenceTransformersEncoder()
-        vector_store = QdrantTableVectorStore(encoder=encoder)
-
-        seed_data = pd.DataFrame({
-            "pitch_range": [12, 18, 25, 31, 14],
-            "bpm": [80, 100, 120, 140, 90],
-            "average_pitch": [60, 64, 67, 72, 58],
-            "duration": [120, 180, 240, 300, 150],
-            "difficulty": [2.1, 4.5, 6.3, 8.7, 3.2],
-            "deviation": [52.1, 94.5, 16.3, 888.7, 43.2],
-        })
-
-        vector_store.load_table(seed_data)
-
-        queries = [
-            "What is machine learning?",
-            "What is the capital of Japan?",
-            "How can I bake a chocolate cake?",
-            "Why do cats purr?",
-            "What causes earthquakes?",
-            "Explain how TCP works",
+        test_columns = [
+            "pitch_range",
+            "bpm",
+            "average_pitch",
+            "duration",
+            "deviation",
+            "note_count",
+            "tempo_variation",
+            "pitch_entropy",
+            "rhythm_complexity",
+            "key_signature",
+            "shortest_note",
+            "average_duration",
+            "pitch_deviation",
+            "velocity",
         ]
-        results = [vector_store.search_columns(query, 2) for query in queries]
-        for i, result in enumerate(results):
-            for previous_result in results[:i]:
-                assert result != previous_result
+        test_df = pd.DataFrame([
+            [10, 101.4, 60.8, 2.7, 3, 1.02, 69, 3.6, 0.65, 1.9, 1, 0.5, 0.43, 3.5],
+            [20, 134.6, 68.9, 4.5, 7, 2.11, 115, 7.4, 0.86, 3.6, 5, 0.125, 0.36, 6.7],
+            [13, 112.8, 63.1, 3.3, 5, 1.37, 88, 4.9, 0.74, 2.5, 2, 0.25, 0.40, 4.5],
+            [26, 149.3, 74.2, 5.9, 9, 2.88, 153, 10.7, 0.95, 4.9, 7, 0.0625, 0.31, 8.5],
+            [6, 83.7, 54.6, 2.1, 1, 0.63, 47, 2.4, 0.51, 1.2, -3, 0.5, 0.49, 2.2],
+        ], columns=test_columns)
 
-    def test_search_columns_with_equal_queries(self):
-        encoder = SentenceTransformersEncoder()
-        vector_store = QdrantTableVectorStore(encoder=encoder)
-        
-        seed_data = pd.DataFrame({
-            "pitch_range": [12, 18, 25, 31, 14],
-            "bpm": [80, 100, 120, 140, 90],
-            "average_pitch": [60, 64, 67, 72, 58],
-            "duration": [120, 180, 240, 300, 150],
-            "difficulty": [2.1, 4.5, 6.3, 8.7, 3.2],
-            "deviation": [52.1, 94.5, 16.3, 888.7, 43.2],
-        })
-        
-        vector_store.load_table(seed_data)
-        query  = "What is machine learning?"
+        prompts_output = tmp_path / "prompts.jsonl"
+        assert not prompts_output.exists()
 
-        first_result = vector_store.search_columns(query, 2)
-        for _ in range(10):
-            assert vector_store.search_columns(query, 2) == first_result
+        responses_path = tmp_path / "responses"
+        responses_path.mkdir()
+        assert not any(path.is_file() for path in responses_path.iterdir())
 
-    def test_search_rows_relevance_ordering(self):
-        encoder = SentenceTransformersEncoder()
-        vector_store = QdrantTableVectorStore(encoder=encoder)
-        
-        seed_data = pd.DataFrame({
-            "topic": [
-                "astronomy and space exploration",
-                "Italian cooking and pasta recipes",
-                "wildlife and tropical rainforests",
-                "computer networking and internet protocols",
-                "classical music and piano performance",
-            ]
-        })
+        prefixes_output = tmp_path / "prefixes.json"
+        assert not prefixes_output.exists()
 
-        vector_store.load_table(seed_data)
+        checkpoint_output = tmp_path / "checkpoint.json"
+        assert not checkpoint_output.exists()
 
-        fetched_rows = vector_store.search_rows("How do routers send packets over the internet?", 5)
-        assert fetched_rows[0]["topic"] == "computer networking and internet protocols"
+        pipeline = Pipeline(model=model)
+        pipeline.initialize_checkpoint(
+            train=train_df,
+            test=test_df,
+            prompts_output=str(prompts_output),
+            responses_path=str(responses_path),
+            prefixes_output=str(prefixes_output),
+            checkpoint_output=str(checkpoint_output)
+        )
 
-        fetched_rows = vector_store.search_rows("What ingredients are traditionally used in pasta dishes?", 5)
-        assert fetched_rows[0]["topic"] == "Italian cooking and pasta recipes"
+        unique_prefixes_before_resume = UniquePrefixes.load(str(prefixes_output))
+        prompts_before_resume = PromptInformation.load_all(str(prompts_output))
 
-        fetched_rows = vector_store.search_rows("How do telescopes allow us to study distant galaxies?", 5)
-        assert fetched_rows[0]["topic"] == "astronomy and space exploration"
+        assert not any(path.is_file() for path in responses_path.iterdir())
 
-        fetched_rows = vector_store.search_rows("What animals live in tropical rainforests?", 5)
-        assert fetched_rows[0]["topic"] == "wildlife and tropical rainforests"
+        pipeline.resume_checkpoint(str(checkpoint_output))
 
-        fetched_rows = vector_store.search_rows("How should a pianist interpret a classical sonata?", 5)
-        assert fetched_rows[0]["topic"] == "classical music and piano performance"
+        unique_prefixes_after_resume = UniquePrefixes.load(str(prefixes_output))
+        prompts_after_resume = PromptInformation.load_all(str(prompts_output))
 
-    def test_search_columns_relevance_ordering(self):
-        encoder = SentenceTransformersEncoder()
-        vector_store = QdrantTableVectorStore(encoder=encoder)
+        assert unique_prefixes_after_resume == unique_prefixes_before_resume
+        assert prompts_after_resume == prompts_before_resume
 
-        seed_data = pd.DataFrame({
-            "astronomy": [
-                "planets stars galaxies telescopes"
-            ],
-            "cooking": [
-                "pasta tomato sauce parmesan",
-            ],
-            "animals": [
-                "dogs cats pets domesticated animals",
-            ],
-            "networking": [
-                "TCP IP routers packets internet",
-            ],
-            "music": [
-                "guitar chords melody harmony",
-            ],
-        })
+        for i in range(5):
+            assert (responses_path / f"{i}.jsonl").exists()
 
-        vector_store.load_table(seed_data)
+        joined_responses_path = tmp_path / "joined_responses.jsonl"
+        ResponseInformation.join_files(str(responses_path), str(joined_responses_path))
 
-        fetched_columns = vector_store.search_columns("How does TCP send packets over the internet?", 5)
-        assert fetched_columns[0] == "networking"
+        loaded_responses = ResponseInformation.load_all(joined_responses_path)
+        assert len(loaded_responses) == 5
 
-        fetched_columns = vector_store.search_columns("What ingredients are used to make chocolate cake?", 5)
-        assert fetched_columns[0] == "cooking"
+        verified_prompts = []
+        for loaded_response in loaded_responses:
+            assert loaded_response.llm_id == pipeline.model_id
+            assert len(loaded_response.response.strip()) > 0
+            assert loaded_response.response_token_count > 0
 
-        fetched_columns = vector_store.search_columns("What animals live in tropical rainforests?", 5)
-        assert fetched_columns[0] == "animals"
+            # Since each row in the seed data is different, all prompts should also be different
+            assert loaded_response.prompt_information not in verified_prompts
+            verified_prompts.append(loaded_response.prompt_information)
 
-        fetched_columns = vector_store.search_columns("How do telescopes study distant galaxies?", 5)
-        assert fetched_columns[0] == "astronomy"
+            try:
+                prediction = float(loaded_response.response)
+                assert loaded_response.predicted_number == pytest.approx(prediction)
+            except ValueError:
+                assert loaded_response.predicted_number == None
 
-        fetched_columns = vector_store.search_columns("How should a pianist perform a classical sonata?", 5)
-        assert fetched_columns[0] == "music"
-
-class TestTransformersLLMClient:
-    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it"])
-    def test_prefix_prompt_matches_normal_prompt(self, model: str):
-        llm_client = TransformersLLMClient(model_id=model)
-
-        prefix = "Here is a table containing piano difficulty information:\n..."
-
-        prompts = [
-            prefix + "\nWhat is the difficulty of piece A?",
-            prefix + "\nWhat is the difficulty of piece B?",
-            prefix + "\nWhat is the difficulty of piece C?",
+    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it", "Qwen/Qwen3-4B-Instruct-2507", "mistralai/Mistral-7B-Instruct-v0.2"])
+    def test_resume_checkpoint_multiple_times(self, model: str, tmp_path):
+        train_columns = [
+            "pitch_range",
+            "bpm",
+            "average_pitch",
+            "duration",
+            "deviation",
+            "note_count",
+            "tempo_variation",
+            "pitch_entropy",
+            "rhythm_complexity",
+            "key_signature",
+            "shortest_note",
+            "average_duration",
+            "pitch_deviation",
+            "velocity",
+            "difficulty"
         ]
 
-        llm_client.cache_prefix(prompts)
+        train_df = pd.DataFrame([
+            [12, 120.5, 64.2, 3.5, 4, 1.24, 85, 5.2, 0.71, 2.3, 2, 0.25, 0.41, 4.8, 78],
+            [18, 132.0, 67.8, 4.2, 6, 1.87, 102, 7.1, 0.83, 3.1, 4, 0.125, 0.38, 5.6, 82],
+            [9, 98.3, 59.4, 2.8, 3, 0.92, 64, 3.4, 0.62, 1.8, 0, 0.5, 0.44, 3.2, 71],
+            [24, 145.7, 71.3, 5.1, 8, 2.43, 137, 9.8, 0.91, 4.2, 6, 0.125, 0.35, 7.1, 88],
+            [15, 110.2, 62.7, 3.1, 5, 1.31, 91, 4.7, 0.76, 2.6, 3, 0.25, 0.39, 4.4, 75],
+            [21, 126.8, 69.1, 4.7, 7, 2.05, 119, 6.5, 0.85, 3.7, 5, 0.125, 0.37, 6.2, 84],
+            [7, 87.5, 55.8, 2.3, 2, 0.76, 52, 2.9, 0.54, 1.4, -2, 0.5, 0.47, 2.7, 68],
+            [27, 151.4, 73.6, 5.8, 9, 2.91, 148, 11.2, 0.94, 4.8, 7, 0.0625, 0.33, 8.3, 92],
+            [11, 105.6, 61.9, 2.9, 4, 1.08, 73, 3.8, 0.68, 2.1, 1, 0.25, 0.42, 3.9, 73],
+            [19, 138.9, 68.4, 4.4, 7, 1.96, 111, 7.8, 0.87, 3.5, 5, 0.125, 0.36, 6.5, 86],
+            [14, 116.7, 63.5, 3.6, 5, 1.42, 94, 5.1, 0.73, 2.8, 2, 0.25, 0.40, 4.7, 77],
+            [23, 143.2, 70.7, 5.3, 8, 2.57, 131, 9.1, 0.92, 4.4, 4, 0.125, 0.34, 7.6, 89],
+            [8, 92.4, 57.3, 2.5, 2, 0.81, 58, 3.1, 0.59, 1.6, -1, 0.5, 0.46, 2.9, 69],
+            [17, 129.5, 66.6, 4.0, 6, 1.73, 106, 6.9, 0.81, 3.3, 3, 0.25, 0.37, 5.8, 81],
+            [25, 147.8, 72.1, 5.6, 9, 2.74, 142, 10.4, 0.93, 4.6, 6, 0.0625, 0.32, 8.0, 91],
+        ], columns=train_columns)
 
-        for prompt in prompts:
-            assert llm_client.prefix_prompt(prompt) == llm_client.prompt(prompt)
-
-    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it"])
-    def test_cache_prefix_multiple_calls(self, model: str):
-        llm_client = TransformersLLMClient(model_id=model)
-
-        prefix = "Here is a table containing piano difficulty information:\n..."
-
-        prompts = [
-            prefix + "\nWhat is the difficulty of piece A?",
-            prefix + "\nWhat is the difficulty of piece B?",
-            prefix + "\nWhat is the difficulty of piece C?",
+        test_columns = [
+            "pitch_range",
+            "bpm",
+            "average_pitch",
+            "duration",
+            "deviation",
+            "note_count",
+            "tempo_variation",
+            "pitch_entropy",
+            "rhythm_complexity",
+            "key_signature",
+            "shortest_note",
+            "average_duration",
+            "pitch_deviation",
+            "velocity",
         ]
+        test_df = pd.DataFrame([
+            [10, 101.4, 60.8, 2.7, 3, 1.02, 69, 3.6, 0.65, 1.9, 1, 0.5, 0.43, 3.5],
+            [20, 134.6, 68.9, 4.5, 7, 2.11, 115, 7.4, 0.86, 3.6, 5, 0.125, 0.36, 6.7],
+            [13, 112.8, 63.1, 3.3, 5, 1.37, 88, 4.9, 0.74, 2.5, 2, 0.25, 0.40, 4.5],
+            [26, 149.3, 74.2, 5.9, 9, 2.88, 153, 10.7, 0.95, 4.9, 7, 0.0625, 0.31, 8.5],
+            [6, 83.7, 54.6, 2.1, 1, 0.63, 47, 2.4, 0.51, 1.2, -3, 0.5, 0.49, 2.2],
+        ], columns=test_columns)
 
-        llm_client.cache_prefix(prompts)
+        prompts_output = tmp_path / "prompts.jsonl"
+        assert not prompts_output.exists()
 
-        new_prefix = "This is a piano difficulty prediction task."
+        responses_path = tmp_path / "responses"
+        responses_path.mkdir()
+        assert not any(path.is_file() for path in responses_path.iterdir())
 
-        new_prompts = [
-            new_prefix + "\nPredict piece A.",
-            new_prefix + "\nPredict piece B.",
-            new_prefix + "\nPredict piece C.",
-        ]
+        prefixes_output = tmp_path / "prefixes.json"
+        assert not prefixes_output.exists()
 
-        llm_client.cache_prefix(new_prompts)
+        checkpoint_output = tmp_path / "checkpoint.json"
+        assert not checkpoint_output.exists()
 
-        for new_prompt in new_prompts:
-            assert llm_client.prefix_prompt(new_prompt) == llm_client.prompt(new_prompt)
+        pipeline = Pipeline(model=model)
+        pipeline.initialize_checkpoint(
+            train=train_df,
+            test=test_df,
+            prompts_output=str(prompts_output),
+            responses_path=str(responses_path),
+            prefixes_output=str(prefixes_output),
+            checkpoint_output=str(checkpoint_output)
+        )
 
-    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it"])
-    def test_cache_prefix_multiple_calls_with_inference_in_between(self, model: str):
-        llm_client = TransformersLLMClient(model_id=model)
-        
-        prefix = "Here is a table containing piano difficulty information:\n..."
+        unique_prefixes_before_resume = UniquePrefixes.load(str(prefixes_output))
+        prompts_before_resume = PromptInformation.load_all(str(prompts_output))
 
-        prompts = [
-            prefix + "\nWhat is the difficulty of piece A?",
-            prefix + "\nWhat is the difficulty of piece B?",
-            prefix + "\nWhat is the difficulty of piece C?",
-        ]
+        assert not any(path.is_file() for path in responses_path.iterdir())
 
-        llm_client.cache_prefix(prompts)
+        pipeline.resume_checkpoint(str(checkpoint_output), 2)
+        assert len([path for path in responses_path.iterdir() if path.is_file()]) == 2
 
-        for prompt in prompts:
-            assert llm_client.prefix_prompt(prompt) == llm_client.prompt(prompt)
+        pipeline = Pipeline(model=model)
+        pipeline.resume_checkpoint(str(checkpoint_output), 1)
+        assert len([path for path in responses_path.iterdir() if path.is_file()]) == 3
 
-        new_prefix = "This is a piano difficulty prediction task."
+        pipeline = Pipeline(model=model)
+        pipeline.resume_checkpoint(str(checkpoint_output), 10)
+        assert len([path for path in responses_path.iterdir() if path.is_file()]) == 5
 
-        new_prompts = [
-            new_prefix + "\nPredict piece A.",
-            new_prefix + "\nPredict piece B.",
-            new_prefix + "\nPredict piece C.",
-        ]
+        unique_prefixes_after_resume = UniquePrefixes.load(str(prefixes_output))
+        prompts_after_resume = PromptInformation.load_all(str(prompts_output))
 
-        llm_client.cache_prefix(new_prompts)
+        assert unique_prefixes_after_resume == unique_prefixes_before_resume
+        assert prompts_after_resume == prompts_before_resume
 
-        for new_prompt in new_prompts:
-            assert llm_client.prefix_prompt(new_prompt) == llm_client.prompt(new_prompt)
+        for i in range(5):
+            assert (responses_path / f"{i}.jsonl").exists()
 
+        joined_responses_path = tmp_path / "joined_responses.jsonl"
+        ResponseInformation.join_files(str(responses_path), str(joined_responses_path))
 
-    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it"])
-    def test_truncate_text_with_text_above_limit(self, model: str):
-        llm_client = TransformersLLMClient(model_id=model)
+        loaded_responses = ResponseInformation.load_all(joined_responses_path)
+        assert len(loaded_responses) == 5
 
-        text = "Hello, world! This is a longer text."
-        truncated_text = llm_client.truncate_text(text, 1)
+        verified_prompts = []
+        for loaded_response in loaded_responses:
+            assert loaded_response.llm_id == pipeline.model_id
+            assert len(loaded_response.response.strip()) > 0
+            assert loaded_response.response_token_count > 0
 
-        assert text != truncated_text
-        assert len(text) > len(truncated_text)
+            # Since each row in the seed data is different, all prompts should also be different
+            assert loaded_response.prompt_information not in verified_prompts
+            verified_prompts.append(loaded_response.prompt_information)
 
-    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it"])
-    def test_truncate_text_with_text_below_limit(self, model: str):
-        llm_client = TransformersLLMClient(model_id=model)
-        assert llm_client.truncate_text("Hello, world!", 500) == "Hello, world!"
+            try:
+                prediction = float(loaded_response.response)
+                assert loaded_response.predicted_number == pytest.approx(prediction)
+            except ValueError:
+                assert loaded_response.predicted_number == None

@@ -27,7 +27,7 @@ class TransformersLLMClient(LLMClient):
             quantization_config = BitsAndBytesConfig(load_in_4bit=True)
             self.model = AutoModelForCausalLM.from_pretrained(model_id, quantization_config=quantization_config, device_map="auto")
         else:
-            self.model = AutoModelForCausalLM.from_pretrained(model_id, dtype="auto", device_map="auto")
+            self.model = AutoModelForCausalLM.from_pretrained(model_id, dtype="auto").to("cpu")
         
     def get_token_count(self, text: str) -> int:
         return len(self.tokenizer.encode(text, add_special_tokens=False))

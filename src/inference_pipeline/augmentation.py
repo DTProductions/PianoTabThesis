@@ -14,10 +14,7 @@ class ColumnStatistics:
             self.major = None
 
         self.variance = np.std(data)
-        # Range is calculated as data_range and is the result of max - min
-        #self.range = (np.min(data), np.max(data))
         self.range = np.max(data) - np.min(data)
-
 
         EQUALITY_THRESHOLD = 1e-7
 
@@ -31,9 +28,9 @@ class ColumnStatistics:
 
             self.change_rate = change_count / (len(data) - 1)
 
-        mode_occurrences = 1 # SE TIVER PELO MENOS UM ELEMENTO NA TABELA. 0 CASO CONTRÁRIO
-        current_count = 1 # SE TIVER PELO MENOS UM ELEMENTO NA TABELA. 0 CASO CONTRÁRIO
-        unique_count = 1 # SE TIVER PELO MENOS UM ELEMENTO NA TABELA. 0 CASO CONTRÁRIO
+        mode_occurrences = 1
+        current_count = 1
+        unique_count = 1
 
         data.sort()
         for previous, current in zip(data, data[1:]):
@@ -47,22 +44,6 @@ class ColumnStatistics:
         
         self.cardinality = unique_count / len(data)
         self.major = mode_occurrences / len(data)
-
-        '''
-        https://github.com/microsoft/TableProvider/blob/f4d10fc0dfb631bf8c0f9ddcb1606deb6c05cd8b/table_provider/model/metadata/feature_extractor/source_features.py#L111
-        Linha 425
-        '''
-        
-        # Cardinality: Quantidade de valores distintos (COUNT de um SET sem repetições dos valores) / total de valores
-        # Major: proporção da ocorrência da moda / total de valores
-        # Change rate:
-            # Count of all times that the next value represents a change / total number of values
-            # E.g [1,2,3,3]
-            # 1 -> 2 Change
-            # 2 -> 3 Change
-            # 3 -> 3 No Change
-            # Change count = 2
-            # Change rate 2 / 3 (or 4?) apparently it will always be N - 1
 
 class TableAugmenter():
     def __init__(self, llm_client: LLMClient):
@@ -87,11 +68,5 @@ class TableAugmenter():
         if self.llm_client.get_token_count(augmented_info) > token_limit:
             augmented_info = self.llm_client.truncate_text(augmented_info, token_limit)
 
-        augmented_text = "augmentation info for the table:\n" + augmented_info #+ json.dumps(column_statistics, indent=4, sort_keys=True)
+        augmented_text = "augmentation info for the table:\n" + augmented_info
         return augmented_text
-
-
-        print(column, values)
-
-        # Deve retornar uma string conforme a linha 67 em:
-        # https://github.com/microsoft/TableProvider/blob/main/table_provider/service/table_augmentation_service.py

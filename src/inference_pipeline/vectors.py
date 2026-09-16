@@ -63,7 +63,7 @@ class QdrantTableVectorStore(TableVectorStore):
     def load_table(self, train_data: pd.DataFrame) -> None:
         '''Loads the table where samples will be taken from'''
         columns = train_data.columns.tolist()
-        rows = train_data.to_dict(orient="records") #train_data.values.tolist()
+        rows = train_data.to_dict(orient="records")
 
         self._load_rows(rows)
         self._load_columns(columns)
@@ -92,30 +92,6 @@ class QdrantTableVectorStore(TableVectorStore):
                 
             self._reset_collection(self.row_collection)
             self.qdrant_client.upload_points(self.row_collection, row_points)
-
-    def _load_rows_legacy(self, rows) -> None:
-        '''Loads rows into a QDrant collection'''
-        formatted_rows = []
-        for row in rows:
-            formatted_row = "|".join(str(cell).strip() for cell in row) #(map(str,row))
-            formatted_rows.append(formatted_row)
-
-        row_embeddings = self.encoder.encode(formatted_rows)
-        row_embedding_pairs = zip(formatted_rows, row_embeddings)
-
-        row_points = []
-        for i, (text, embedding) in enumerate(row_embedding_pairs):
-            row_point = PointStruct(
-                id=i,
-                vector=embedding,
-                payload={
-                    "text": text,
-                }
-            )
-            row_points.append(row_point)
-            
-        self._reset_collection(self.row_collection)
-        self.qdrant_client.upload_points(self.row_collection, row_points)
 
     def _load_columns(self, columns: list[str]) -> None:
         '''Loads columns into a QDrant collection'''

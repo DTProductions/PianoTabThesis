@@ -7,7 +7,7 @@ from inference_pipeline.serialization import table_to_markdown
 
 class TestTableSampler:
 
-    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it"])
+    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it", "Qwen/Qwen3-4B-Instruct-2507", "mistralai/Mistral-7B-Instruct-v0.2"])
     def test_sampler_returns_different_tables_with_different_queries(self, model: str):
         llm_client = TransformersLLMClient(model, False)
         encoder = SentenceTransformersEncoder()
@@ -81,7 +81,7 @@ class TestTableSampler:
 
         assert len(unique_results) == len(queries)
 
-    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it"])
+    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it", "Qwen/Qwen3-4B-Instruct-2507", "mistralai/Mistral-7B-Instruct-v0.2"])
     def test_sampler_returns_same_table_given_same_query(self, model: str):
         llm_client = TransformersLLMClient(model, False)
         encoder = SentenceTransformersEncoder()
@@ -106,7 +106,7 @@ class TestTableSampler:
 
         assert len(unique_results) == 1
 
-    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it"])
+    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it", "Qwen/Qwen3-4B-Instruct-2507", "mistralai/Mistral-7B-Instruct-v0.2"])
     def test_sampler_truncates_table(self, model: str):
         llm_client = TransformersLLMClient(model, False)
         encoder = SentenceTransformersEncoder()

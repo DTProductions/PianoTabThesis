@@ -10,18 +10,15 @@ def table_to_markdown(df: pd.DataFrame) -> str:
 def generate_prefix(table: str, augmentation_text: str):
     return table + "\n" + augmentation_text
 
-
-class PredictionQueryBuilder():
-    @staticmethod
-    def generate_query(record: pd.DataFrame) -> str:
-        table_str = table_to_markdown(record)
-        return (
-            f"Estimate the difficulty of a piano piece that has the following attributes:\n"
-            f"{table_str}\n"
-            f"Return exactly one real number between 0 and 10, inclusive.\n"
-            f"The number may contain a decimal point.\n"
-            f"Return nothing except the number.\n"
-        )
+def generate_query(record: pd.DataFrame) -> str:
+    table_str = table_to_markdown(record)
+    return (
+        f"Estimate the difficulty of a piano piece that has the following attributes:\n"
+        f"{table_str}\n"
+        f"Return exactly one real number between 0 and 10, inclusive.\n"
+        f"The number may contain a decimal point.\n"
+        f"Return nothing except the number.\n"
+    )
 
 @dataclass
 class GeneratedPrompt:
