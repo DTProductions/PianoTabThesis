@@ -1,0 +1,24 @@
+
+# Requirements
+
+Experiments were executed using **Python 3.12.7**.
+
+# Setup
+
+Here you can find the installation instructions for this repo.
+
+1. Create a virtual environment with ```python -m venv .venv```
+
+2. Enter the virtual environment.
+
+3. Install Pytorch.
+
+4. Execute ```pip install -r requirements.txt``` to install the remaining dependencies.
+
+5. Execute ```pip install -e .``` from the project's root directory (FeatureExtractor)
+
+6. gemma-2-2b-it requires users to accept specific conditions on HuggingFace. Log into HuggingFace and accept the conditions laid out in https://huggingface.co/google/gemma-2-2b-it.
+
+7. Generate a HuggingFace access token.
+
+8. Run ```python src/inference_pipeline/huggingface_setup.py``` and follow the instructions to setup HuggingFace locally.

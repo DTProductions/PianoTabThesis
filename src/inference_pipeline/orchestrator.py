@@ -6,7 +6,7 @@ from inference_pipeline.vectors import QdrantTableVectorStore, SentenceTransform
 import json
 from huggingface_hub import login
 from datetime import datetime
-from inference_pipeline.llm import LlamaLLMClient, TransformersLLMClient
+from inference_pipeline.llm import TransformersLLMClient
 
 class Pipeline():
     def __init__(self, model: str, use_4_bit_quantization=False):

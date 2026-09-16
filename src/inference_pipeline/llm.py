@@ -1,6 +1,5 @@
 
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig, StaticCache
-from llama_cpp import Llama
 from abc import ABC, abstractmethod
 import torch
 import copy
@@ -157,40 +156,4 @@ class TransformersLLMClient(LLMClient):
             prefix = prefix[:i]
 
         return prefix
-
-class LlamaLLMClient(LLMClient):
-    def __init__(self, model_path: str):
-        self.model = Llama(
-            model_path=model_path,
-            n_ctx=0,
-            verbose=False,
-        )
-
-    def get_token_count(self, text: str) -> int:
-        return len(self.model.tokenize(text.encode("utf-8")))
-
-    def truncate_text(self, text: str, token_limit: int) -> str:
-        tokens = self.model.tokenize(text.encode("utf-8"))
-        tokens = tokens[:token_limit]
-
-        truncated_bytes = self.model.detokenize(tokens)
-        try:
-            return truncated_bytes.decode("utf-8", errors="strict")
-        except UnicodeDecodeError:
-            print(f"UTF-8 decoding error while truncating text")
-
-        return truncated_bytes.decode("utf-8", errors="ignore")
-
-    def prompt(self, text: str) -> str:
-        messages = [
-            {"role": "user", "content": text}
-        ]
-
-        output = self.model.create_chat_completion(messages=messages, temperature=0, max_tokens=100)
-        return output["choices"][0]["message"]["content"]
-
-    def close(self) -> None:
-        '''Not calling this before the application ends yields the bug described in
-        https://github.com/abetlen/llama-cpp-python/issues/1610
-        '''
-        self.model.close()
+    
