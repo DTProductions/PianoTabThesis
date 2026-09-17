@@ -22,3 +22,7 @@ Here you can find the installation instructions for this repo.
 7. Generate a HuggingFace access token.
 
 8. Run ```python src/inference_pipeline/huggingface_setup.py``` and follow the instructions to setup HuggingFace locally.
+
+# Experiments
+
+To execute the pipeline experiments, run ```python src/inference_pipeline/run_experiments.py [initialize, resume, join] --model [gemma2, qwen3, mistral] --split [0, 1, 2, 3, 4]```

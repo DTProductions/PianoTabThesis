@@ -12,7 +12,8 @@ EXPERIMENT_TRAIN_SPLIT_CSV = str(PROJECT_ROOT / "dataset/splits/experiment_train
 EXPERIMENT_TEST_SPLIT_CSV = str(PROJECT_ROOT / "dataset/splits/experiment_test.csv")
 REGRESSION_BENCHMARK_PATH = str(PROJECT_ROOT / "benchmark/regression_benchmark")
 REGRESSION_LEADERBOARD_CSV = str(PROJECT_ROOT / "benchmark/regression_leaderboard.csv")
-TRAIN_SPLIT_HTML = str(PROJECT_ROOT / "dataset/splits/html/experiment_train.html")
-TEST_SPLIT_HTML_PATH = str(PROJECT_ROOT / "dataset/splits/html/test")
-TRAIN_SPLIT_MARKDOWN = str(PROJECT_ROOT / "dataset/splits/markdown/experiment_train.md")
-TEST_SPLIT_MARKDOWN_PATH = str(PROJECT_ROOT / "dataset/splits/markdown/test")
+
+SPLITS_DIR = str(PROJECT_ROOT / "dataset/splits")
+GEMMA2_RESULTS_DIR = str(PROJECT_ROOT / "results/gemma2")
+MISTRAL_RESULTS_DIR = str(PROJECT_ROOT / "results/mistral")
+QWEN3_RESULTS_DIR = str(PROJECT_ROOT / "results/qwen3")
