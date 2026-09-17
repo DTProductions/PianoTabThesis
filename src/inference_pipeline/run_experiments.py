@@ -55,7 +55,7 @@ def main():
         test_csv = f"{SPLITS_DIR}/{split}/experiment_test.csv"
 
         train_df = pd.read_csv(train_csv).drop(columns=["piece"])
-        test_df = pd.read_csv(test_csv).drop(columns=["piece", "ps_grade"])
+        test_df = pd.read_csv(test_csv).drop(columns=["piece", "difficulty"])
 
         prompts_output = f"{model_dir}/split_{split}/prompts.jsonl"
         prefixes_output = f"{model_dir}/split_{split}/prefixes.json"

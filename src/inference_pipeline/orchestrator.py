@@ -39,8 +39,6 @@ class Pipeline():
 
     def generate_prompts(self, train_df: pd.DataFrame, test_df: pd.DataFrame, output: str, prefixes_output: str) -> None:
         '''All data in the dataframes must be numerical'''
-        #train_df = pd.read_csv(train_csv).drop(columns=["piece"])
-        #test_df = pd.read_csv(test_csv).drop(columns=["piece", "ps_grade"])
 
         self.vector_store.load_table(train_df)
 
