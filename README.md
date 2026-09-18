@@ -26,3 +26,9 @@ Here you can find the installation instructions for this repo.
 # Experiments
 
 To execute the pipeline experiments, run ```python src/inference_pipeline/run_experiments.py [initialize, resume, join] --model [gemma2, qwen3, mistral] --split [0, 1, 2, 3, 4]```
+
+# Evaluation
+
+After executing the experiments, run ```python evaluation.py review --model [gemma2, qwen3, mistral] --split [0, 1, 2, 3, 4]```.
+
+After all data is properly reviewed, run ```python evaluation.py metrics --model [gemma2, qwen3, mistral] --split [0, 1, 2, 3, 4]``` to print out the metrics.
