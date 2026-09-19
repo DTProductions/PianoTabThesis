@@ -14,26 +14,31 @@ def review_heuristic_failures(joined_responses: str, output: str):
     else:
         processed_ids = set()
 
+    string_number_mappings = {}
     for response in responses:
         if response.prompt_information.id in processed_ids:
             continue
 
         if response.predicted_number == None:
-            subprocess.run(["clear"])
-            print(f"response: {response.response}")
+            if response.response in string_number_mappings:
+                response.predicted_number = string_number_mappings[response.response]
+            else:
+                subprocess.run(["clear"])
+                print(f"response: {response.response}")
 
-            while True:
-                try:
-                    user_input = input("Type the number ('n' if no number is present): ")
-                    if user_input == "n":
-                        number_input = None
-                    else:
-                        number_input = float(user_input)
-                    break
-                except ValueError:
-                    print("Please enter a valid number or 'n'.")
+                while True:
+                    try:
+                        user_input = input("Type the number ('n' if no number is present): ")
+                        if user_input == "n":
+                            number_input = None
+                        else:
+                            number_input = float(user_input)
+                        break
+                    except ValueError:
+                        print("Please enter a valid number or 'n'.")
 
-            response.predicted_number = number_input
+                response.predicted_number = number_input
+                string_number_mappings[response.response] = number_input
 
         # Append response to output file
         response.save(output)
