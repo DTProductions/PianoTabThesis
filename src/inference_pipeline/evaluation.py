@@ -108,6 +108,16 @@ def generate_actual_vs_predicted_plot(expected: list[float], predicted: list[flo
 
     plt.show()
 
+def generate_split_distribution_graph(expected: list[float]) -> None:
+    counts = [expected.count(i) for i in range(11)]
+
+    plt.bar(range(11), counts)
+
+    plt.xlabel("Dificuldade")
+    plt.ylabel("Quantidade de músicas")
+    plt.xticks(range(11))
+    plt.show()
+
 def main():
     if sys.argv[1] not in ["review", "metrics"]:
         print("Invalid arguments. Usage: python evaluation.py [review, metrics] --model [gemma2, qwen3, mistral] --split [0, 1, 2, 3, 4]")
@@ -165,6 +175,7 @@ def main():
         print(f"Unique predictions count: {len(metrics["unique_predictions"])}")
         print(f"Invalid numbers: {metrics["invalid_count"]}")
         generate_actual_vs_predicted_plot(expected=metrics["expected"], predicted=metrics["predicted"], model=model_name)
+        generate_split_distribution_graph(expected=metrics["expected"])
 
 if __name__ == "__main__":
     main()
