@@ -1,11 +1,11 @@
 from transformers import AutoTokenizer
 import pandas as pd
-from feature_extraction.helpers.constants import EXPERIMENT_TRAIN_SPLIT_CSV
+from feature_extraction.helpers.constants import SPLITS_DIR
 
 def html_markdown_token_comparison(model: str, element_count: int):
     tokenizer = AutoTokenizer.from_pretrained(model)
 
-    train_df = pd.read_csv(EXPERIMENT_TRAIN_SPLIT_CSV)
+    train_df = pd.read_csv(SPLITS_DIR + "/0/experiment_train.csv")
     train_df = train_df.head(element_count)
 
     markdown_table = train_df.to_markdown()
