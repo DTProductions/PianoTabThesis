@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 import math
 from feature_extraction.helpers.constants import SPLITS_DIR, GEMMA2_RESULTS_DIR, QWEN3_RESULTS_DIR, MISTRAL_RESULTS_DIR
+import matplotlib.pyplot as plt
 
 
 def review_heuristic_failures(joined_responses: str, output: str):
@@ -57,6 +58,9 @@ def calculate_metrics(reviewed_responses: str, test_df: pd.DataFrame) -> dict:
     unique_predictions = set()
     invalid_count = 0
     squared_differences = []
+
+    expected = []
+    predicted = []
     for response in responses:
         single_record_df = test_df.iloc[[response.prompt_information.id]]
         expected_difficulty = single_record_df["difficulty"].iloc[0]
@@ -74,11 +78,35 @@ def calculate_metrics(reviewed_responses: str, test_df: pd.DataFrame) -> dict:
             unique_predictions.add(response.predicted_number)
             squared_differences.append((expected_difficulty - response.predicted_number)**2)
 
+            expected.append(expected_difficulty)
+            predicted.append(response.predicted_number)
+
     if not squared_differences:
         raise ValueError("No valid predictions available for metric calculation.")
 
     mse = sum(squared_differences) / len(squared_differences)
-    return {"mse": mse, "rmse": math.sqrt(mse), "unique_predictions": unique_predictions, "invalid_count": invalid_count}
+
+    return {
+        "mse": mse,
+        "rmse": math.sqrt(mse),
+        "unique_predictions": unique_predictions,
+        "invalid_count": invalid_count,
+        "expected": expected,
+        "predicted": predicted
+    }
+
+def generate_actual_vs_predicted_plot(expected: list[float], predicted: list[float], model: str) -> None:
+    plt.scatter(expected, predicted)
+
+    plt.xlim(0, 10)
+    plt.ylim(0, 10)
+    plt.plot([0, 10], [0, 10], linestyle="--")
+
+    plt.xlabel("Dificuldade real")
+    plt.ylabel("Dificuldade predita")
+    plt.title(f"Dificuldade Real vs. Dificuldade Predita ({model})")
+
+    plt.show()
 
 def main():
     if sys.argv[1] not in ["review", "metrics"]:
@@ -107,8 +135,15 @@ def main():
         "mistral": MISTRAL_RESULTS_DIR
     }
 
+    MODEL_NAMES = {
+        "gemma2": "gemma-2-2b-it",
+        "qwen3": "Qwen3-4B-Instruct-2507",
+        "mistral": "Mistral-7B-Instruct-v0.2"
+    }
+
     command = sys.argv[1]
     model_dir = MODEL_DIRS[sys.argv[3]]
+    model_name = MODEL_NAMES[sys.argv[3]]
     split = sys.argv[5]
 
     reviewed_responses = f"{model_dir}/split_{split}/reviewed_responses.jsonl"
@@ -129,6 +164,7 @@ def main():
         print(f"RMSE: {metrics["rmse"]}")
         print(f"Unique predictions count: {len(metrics["unique_predictions"])}")
         print(f"Invalid numbers: {metrics["invalid_count"]}")
+        generate_actual_vs_predicted_plot(expected=metrics["expected"], predicted=metrics["predicted"], model=model_name)
 
 if __name__ == "__main__":
     main()
