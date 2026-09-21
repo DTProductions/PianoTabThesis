@@ -115,6 +115,8 @@ def generate_split_distribution_graph(expected: list[float]) -> None:
 
     plt.xlabel("Dificuldade")
     plt.ylabel("Quantidade de músicas")
+    plt.title(f"Distribuição do Split de Treinamento")
+
     plt.xticks(range(11))
     plt.show()
 
@@ -170,8 +172,8 @@ def main():
         test_df = pd.read_csv(test_csv)
 
         metrics = calculate_metrics(reviewed_responses, test_df)
-        print(f"MSE: {metrics["mse"]}")
-        print(f"RMSE: {metrics["rmse"]}")
+        print(f"MSE: {round(metrics["mse"], 4)}")
+        print(f"RMSE: {round(metrics["rmse"], 4)}")
         print(f"Unique predictions count: {len(metrics["unique_predictions"])}")
         print(f"Invalid numbers: {metrics["invalid_count"]}")
         generate_actual_vs_predicted_plot(expected=metrics["expected"], predicted=metrics["predicted"], model=model_name)
