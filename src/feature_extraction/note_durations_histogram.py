@@ -32,4 +32,4 @@ if __name__ == "__main__":
     if response in ["P", "p"]:
         display_duration_histogram(NOTE_OCURRENCES_CSV_PATH, "Distribuição das Durações das Notas no Dataset PianoSyllabus", "Duração (beats)", "Número de Ocorrências", [0, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16], to_max=False)
     else:
-        display_duration_histogram(NOTE_OCURRENCES_CSV_PATH, "Note Durations", "Quarter Length", "Ocurrence", [0, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16], to_max=False)
+        display_duration_histogram(NOTE_OCURRENCES_CSV_PATH, "Note Durations", "Note Duration (beats)", "Notes", [0, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16], to_max=False)
