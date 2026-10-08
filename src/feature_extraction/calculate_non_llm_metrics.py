@@ -35,7 +35,7 @@ def print_metrics(evaluator: MetricsEvaluator, use_spearmanr=False) -> None:
     print(f"MSE: {round(mse, 4)}")
     print(f"RMSE: {round(rmse, 4)}")
     print(f"MAE: {round(mae, 4)}")
-    print(f"ACC1: {round(acc1, 4)}")    
+    print(f"ACC1: {round(acc1, 4)}")
 
     if use_spearmanr:
         spearmanr = evaluator.spearmanr()
