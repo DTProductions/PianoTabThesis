@@ -15,13 +15,15 @@ Here you can find the installation instructions for this repo.
 
 4. Execute ```pip install -r requirements.txt``` to install the remaining dependencies.
 
-5. Execute ```pip install -e .``` from the project's root directory (FeatureExtractor)
+5. Execute ```pip install "autogluon[tabarena]==1.5.0"```
 
-6. gemma-2-2b-it requires users to accept specific conditions on HuggingFace. Log into HuggingFace and accept the conditions laid out in https://huggingface.co/google/gemma-2-2b-it.
+6. Execute ```pip install -e .``` from the project's root directory (FeatureExtractor)
 
-7. Generate a HuggingFace access token.
+7. gemma-2-2b-it requires users to accept specific conditions on HuggingFace. Log into HuggingFace and accept the conditions laid out in https://huggingface.co/google/gemma-2-2b-it.
 
-8. Run ```python src/inference_pipeline/huggingface_setup.py``` and follow the instructions to setup HuggingFace locally.
+8. Generate a HuggingFace access token.
+
+9. Run ```python src/inference_pipeline/huggingface_setup.py``` and follow the instructions to setup HuggingFace locally.
 
 # Experiments
 

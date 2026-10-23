@@ -112,11 +112,20 @@ def change_headers_llm(file: str) -> None:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--split", type=int, choices=range(5), required=True)
+    parser.add_argument('--quantized', action="store_true")
     parser.add_argument("--updateheaders", action="store_true")
     args = parser.parse_args()
 
-    train_csv = f"{SPLITS_DIR}/{args.split}/experiment_train.csv"
-    test_csv = f"{SPLITS_DIR}/{args.split}/experiment_test.csv"
+    if args.quantized:
+        print("Using quantized data")
+
+        train_csv = f"{SPLITS_DIR}/{args.split}/experiment_train_quantized.csv"
+        test_csv = f"{SPLITS_DIR}/{args.split}/experiment_test_quantized.csv"
+    else:
+        print("Using non-quantized data")
+
+        train_csv = f"{SPLITS_DIR}/{args.split}/experiment_train.csv"
+        test_csv = f"{SPLITS_DIR}/{args.split}/experiment_test.csv"
 
     if args.updateheaders:
         change_headers_llm(train_csv)
