@@ -3,9 +3,27 @@ import argparse
 from feature_extraction.helpers.constants import PROJECT_ROOT, SPLITS_DIR, GEMMA2_RESULTS_DIR, QWEN3_RESULTS_DIR, MISTRAL_RESULTS_DIR
 import pandas as pd
 from inference_pipeline.serialization import ResponseInformation, generate_query
+from collections import Counter
+
+def linear_interpolation(x1: float, y1: float, x2: float, y2: float, x: float) -> float:
+    return y1 + ((x - x1) * (y2 - y1)) / (x2 - x1)
 
 def generate_actual_vs_predicted_plot(expected: list[float], predicted: list[float], model: str, lang: str) -> None:
-    plt.scatter(expected, predicted)
+    counts = Counter(zip(expected, predicted))
+
+    min_count = min(counts.values())
+    max_count = max(counts.values())
+
+    sizes = []
+    x_coords = []
+    y_coords = []
+    for point in counts:
+        x_coords.append(point[0])
+        y_coords.append(point[1])
+        size = linear_interpolation(min_count, 10, max_count, 500, counts[point])
+        sizes.append(size)
+
+    plt.scatter(x_coords, y_coords, s=sizes, color="steelblue", alpha=1)
 
     max_difficulty = max(max(expected), max(predicted))
 
@@ -43,7 +61,7 @@ def parse_args():
         "--split",
         type=int,
         choices=range(5),
-        required=True,
+        required=False,
     )
 
     return parser.parse_args()
@@ -78,6 +96,34 @@ def expected_predicted_responses(responses: list[ResponseInformation], test_df: 
 
     return (predicted, expected)
 
+def load_actual_and_predicted_across_splits(model: str) -> tuple[list[float], list[float]]:
+    '''Load predictions and expected difficulty values across all five splits.
+
+    Invalid predictions are ignored.
+
+    Args:
+        model: the model's name.
+
+    Returns:
+        A tuple containing (predicted, expected).
+    '''
+    all_predicted = []
+    all_expected = []
+
+    for split in range(5):
+        reviewed_responses = f"{model}/split_{split}/reviewed_responses.jsonl"
+        responses = ResponseInformation.load_all(reviewed_responses)
+
+        test_csv = f"{SPLITS_DIR}/{split}/experiment_test.csv"
+        test_df = pd.read_csv(test_csv)
+
+        split_predicted, split_expected = expected_predicted_responses(responses, test_df)
+
+        all_predicted.extend(split_predicted)
+        all_expected.extend(split_expected)
+
+    return (all_predicted, all_expected)
+
 def main():
     args = parse_args()
 
@@ -90,9 +136,6 @@ def main():
         generate_actual_vs_predicted_plot(expected, predicted, "Autogluon", args.lang)
         return
 
-    test_csv = f"{SPLITS_DIR}/{args.split}/experiment_test.csv"
-    test_df = pd.read_csv(test_csv)
-
     MODEL_DIRS = {
         "gemma2": GEMMA2_RESULTS_DIR,
         "qwen3": QWEN3_RESULTS_DIR,
@@ -104,10 +147,19 @@ def main():
         "mistral": "Mistral-7B-Instruct-v0.2"
     }
 
-    reviewed_responses = f"{MODEL_DIRS[args.model]}/split_{args.split}/reviewed_responses.jsonl"
-    responses = ResponseInformation.load_all(reviewed_responses)
+    if args.split is not None:
+        print(f"Loading Responses from split {args.split}")
+        test_csv = f"{SPLITS_DIR}/{args.split}/experiment_test.csv"
+        test_df = pd.read_csv(test_csv)
 
-    predicted, expected = expected_predicted_responses(responses, test_df)
+        reviewed_responses = f"{MODEL_DIRS[args.model]}/split_{args.split}/reviewed_responses.jsonl"
+        responses = ResponseInformation.load_all(reviewed_responses)
+
+        predicted, expected = expected_predicted_responses(responses, test_df)
+    else:
+        print("Loading all splits")
+        predicted, expected = load_actual_and_predicted_across_splits(MODEL_DIRS[args.model])
+
     generate_actual_vs_predicted_plot(expected, predicted, MODEL_NAMES[args.model], args.lang)
 
 if __name__ == "__main__":
