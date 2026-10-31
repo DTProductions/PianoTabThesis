@@ -14,6 +14,7 @@ REGRESSION_BENCHMARK_PATH = str(PROJECT_ROOT / "benchmark/regression_benchmark")
 REGRESSION_LEADERBOARD_CSV = str(PROJECT_ROOT / "benchmark/regression_leaderboard.csv")
 
 SPLITS_DIR = str(PROJECT_ROOT / "dataset/splits")
+RESULTS_DIR = str(PROJECT_ROOT / "results")
 GEMMA2_RESULTS_DIR = str(PROJECT_ROOT / "results/gemma2")
 MISTRAL_RESULTS_DIR = str(PROJECT_ROOT / "results/mistral")
 QWEN3_RESULTS_DIR = str(PROJECT_ROOT / "results/qwen3")
