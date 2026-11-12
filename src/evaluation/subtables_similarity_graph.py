@@ -14,7 +14,7 @@ def mean_split_similarity(model: str, split: int) -> float | None:
     return mean_similarity
 
 def plot_model_split_similarities(lang: str) -> None:
-    MODELS = ["gemma2", "qwen3", "mistral"]
+    MODELS = ["gemma2", "mistral", "qwen3"]
     COLORS = ["#0072B2", "#E69F00", "#009E73"]
     MODEL_LABELS = {
         "gemma2": "Gemma2",
@@ -37,17 +37,17 @@ def plot_model_split_similarities(lang: str) -> None:
         ax.bar(x + i * BAR_WIDTH, similarities[model], BAR_WIDTH, label=MODEL_LABELS[model], color=COLORS[i])
 
     if lang == "pt":
-        ax.set_xlabel("Split")
+        ax.set_xlabel("Combinação de Splits")
         ax.set_ylabel("Similaridade Média de Jaccard")
         ax.set_title("Similaridade Média Entre Subtabelas por Modelo e Split")
-        ax.set_xticks(x + BAR_WIDTH, [f"Split {split}" for split in splits])
+        ax.set_xticks(x + BAR_WIDTH, [f"{split}" for split in splits])
         ax.set_ylim(0, 1)
         ax.legend(title="Modelo", bbox_to_anchor=(1.025, 1), loc='upper left', borderaxespad=0)
     elif lang == "en":
-        ax.set_xlabel("Split")
+        ax.set_xlabel("Fold")
         ax.set_ylabel("Mean Jaccard Similarity")
         ax.set_title("Mean Subtable Similarity Across Models and Splits")
-        ax.set_xticks(x + BAR_WIDTH, [f"Split {split}" for split in splits])
+        ax.set_xticks(x + BAR_WIDTH, [f"{split}" for split in splits])
         ax.set_ylim(0, 1)
         ax.legend(title="Model", bbox_to_anchor=(1.05, 1), loc='upper left', borderaxespad=0)
 

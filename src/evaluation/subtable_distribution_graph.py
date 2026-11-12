@@ -44,7 +44,7 @@ def generate_distribution_graph(models_difficulties: dict[str, list[int]], lang:
     x = np.arange(len(DIFFICULTIES))
     width = 0.8 / len(models_difficulties)
 
-    fig, ax = plt.subplots(figsize=(12, 6))
+    fig, ax = plt.subplots(figsize=(10, 6))
 
     MODEL_LABELS = {
         "gemma2": "Gemma2",
