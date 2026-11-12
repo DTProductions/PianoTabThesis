@@ -1,6 +1,6 @@
 import matplotlib.pyplot as plt
 import argparse
-from feature_extraction.helpers.constants import PROJECT_ROOT, SPLITS_DIR, GEMMA2_RESULTS_DIR, QWEN3_RESULTS_DIR, MISTRAL_RESULTS_DIR
+from feature_extraction.helpers.constants import PROJECT_ROOT, SPLITS_DIR, GEMMA2_RESULTS_DIR, QWEN3_RESULTS_DIR, MISTRAL_RESULTS_DIR, AUTOGLUON_RESULTS_DIR
 import pandas as pd
 from inference_pipeline.serialization import ResponseInformation, generate_query
 from collections import Counter
@@ -52,6 +52,12 @@ def parse_args():
     )
 
     parser.add_argument(
+        "--preset",
+        choices=["medium", "high", "good", "best", "extreme"],
+        required=False
+    )
+
+    parser.add_argument(
         "--lang",
         choices=["pt", "en"],
         required=True
@@ -62,6 +68,11 @@ def parse_args():
         type=int,
         choices=range(5),
         required=False,
+    )
+
+    parser.add_argument(
+        "--within-1",
+        action="store_true",
     )
 
     return parser.parse_args()
@@ -96,13 +107,14 @@ def expected_predicted_responses(responses: list[ResponseInformation], test_df: 
 
     return (predicted, expected)
 
-def load_actual_and_predicted_across_splits(model: str) -> tuple[list[float], list[float]]:
+def load_actual_and_predicted_across_splits(model: str, within_one=False) -> tuple[list[float], list[float]]:
     '''Load predictions and expected difficulty values across all five splits.
 
     Invalid predictions are ignored.
 
     Args:
         model: the model's name.
+        within_one: If set to True, only predictions at most 1 level away will be loaded.
 
     Returns:
         A tuple containing (predicted, expected).
@@ -117,10 +129,41 @@ def load_actual_and_predicted_across_splits(model: str) -> tuple[list[float], li
         test_csv = f"{SPLITS_DIR}/{split}/experiment_test.csv"
         test_df = pd.read_csv(test_csv)
 
-        split_predicted, split_expected = expected_predicted_responses(responses, test_df)
+        if within_one:
+            split_predicted, split_expected = expected_predicted_responses(responses, test_df)
 
-        all_predicted.extend(split_predicted)
-        all_expected.extend(split_expected)
+            filtered_predicted = []
+            filted_expected = []
+
+            for predicted, expected in zip(split_predicted, split_expected):
+                if abs(predicted - expected) <= 1:
+                    filtered_predicted.append(predicted)
+                    filted_expected.append(expected)
+
+            all_predicted.extend(filtered_predicted)
+            all_expected.extend(filted_expected)
+        else:
+            split_predicted, split_expected = expected_predicted_responses(responses, test_df)
+
+            all_predicted.extend(split_predicted)
+            all_expected.extend(split_expected)
+
+    return (all_predicted, all_expected)
+
+def load_autogluon_predictions(preset: str) -> tuple[list[float], list[float]]:
+    '''Loads non quantized autogluon (expected, predicted) pairs for a specific preset across all folds.'''
+
+    all_predicted = []
+    all_expected = []
+
+    for fold in range(5):
+        predictions_df = pd.read_csv(f"{AUTOGLUON_RESULTS_DIR}/split_{fold}/{preset}/predictions.csv")
+
+        predicted = predictions_df["predicted"].tolist()
+        expected = predictions_df["expected"].tolist()
+
+        all_predicted.extend(predicted)
+        all_expected.extend(expected)
 
     return (all_predicted, all_expected)
 
@@ -128,12 +171,14 @@ def main():
     args = parse_args()
 
     if args.model == "autogluon":
-        predictions_df = pd.read_csv(str(PROJECT_ROOT / f"benchmark/splits/{args.split}/non_quantized_extreme_TabDPT_r1_BAG_L1_predictions.csv"))
+        if args.split is not None:
+            predictions_df = pd.read_csv(f"{AUTOGLUON_RESULTS_DIR}/split_{args.split}/{args.preset}/predictions.csv")
+            predicted = predictions_df["predicted"].tolist()
+            expected = predictions_df["expected"].tolist()
+        else:
+            predicted, expected = load_autogluon_predictions(args.preset)
 
-        predicted = predictions_df["predicted"].tolist()
-        expected = predictions_df["expected"].tolist()
-
-        generate_actual_vs_predicted_plot(expected, predicted, "Autogluon", args.lang)
+        generate_actual_vs_predicted_plot(expected, predicted, "AutoGluon", args.lang)
         return
 
     MODEL_DIRS = {
@@ -158,7 +203,7 @@ def main():
         predicted, expected = expected_predicted_responses(responses, test_df)
     else:
         print("Loading all splits")
-        predicted, expected = load_actual_and_predicted_across_splits(MODEL_DIRS[args.model])
+        predicted, expected = load_actual_and_predicted_across_splits(MODEL_DIRS[args.model], within_one=args.within_1)
 
     generate_actual_vs_predicted_plot(expected, predicted, MODEL_NAMES[args.model], args.lang)
 
