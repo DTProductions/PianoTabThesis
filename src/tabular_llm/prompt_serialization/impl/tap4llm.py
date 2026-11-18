@@ -42,7 +42,6 @@ class TAP4LLMPromptBuilder(PromptBuilder):
 
         rows = table.astype(str).to_dict(orient="records")
 
-        rows = table.astype(str).values.tolist()
         selected_rows = []
         for row in rows:
             filtered_row = {column: str(value) for column, value in row.items() if column in columns}

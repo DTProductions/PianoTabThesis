@@ -10,9 +10,8 @@ class SemanticSampler(TableSampler[str]):
         '''Emdedding sampling technique as proposed by Sui et al in TAP4LLM (10.18653/v1/2024.findings-emnlp.603)
         (https://github.com/microsoft/TableProvider/blob/main/table_provider/service/table_sampling_service.py)
         '''
-        if not query:
-            print("Empty query!")
-            return
+        if row_count <= 0 or column_count <= 0:
+            return pd.DataFrame()
 
         rows = self.vector_store.search_rows(query, row_count)
 
