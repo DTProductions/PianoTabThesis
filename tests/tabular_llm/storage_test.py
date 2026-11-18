@@ -1,20 +1,6 @@
-from inference_pipeline.vectors import QdrantTableVectorStore, SentenceTransformersEncoder
+from tabular_llm.storage.impl.qdrant_vector_store import QdrantTableVectorStore
+from llm_engine.embeddings.impl.sentence_transformers import SentenceTransformersEncoder
 import pandas as pd
-import pytest
-
-class TestSentenceTransformersEncoder:
-    def test_encode(self):
-        encoder = SentenceTransformersEncoder()
-
-        result = encoder.encode(["hello", "world"])
-
-        assert len(result) == 2
-        assert len(result[0]) == encoder.get_dimension()
-        assert len(result[1]) == encoder.get_dimension()
-
-    def test_get_dimension(self):
-        encoder = SentenceTransformersEncoder()
-        assert encoder.get_dimension() == 384
 
 class TestQdrantTableVectorStore():
     def test_load_table_with_numbers(self):

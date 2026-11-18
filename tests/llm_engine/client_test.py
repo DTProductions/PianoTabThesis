@@ -1,4 +1,4 @@
-from inference_pipeline.llm import TransformersLLMClient
+from llm_engine.client.impl.transformers_llm_client import TransformersLLMClient
 import pytest
 
 class TestTransformersLLMClient:

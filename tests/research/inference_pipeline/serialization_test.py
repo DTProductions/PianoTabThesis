@@ -1,19 +1,13 @@
-import pandas as pd
-from inference_pipeline.serialization import generate_prefix, PromptInformation, GeneratedPrompt, ResponseInformation, UniquePrefixes, InferenceCheckpoint
-import pytest
+from research.inference_pipeline.serialization import PromptInformation, GeneratedPrompt, ResponseInformation, UniquePrefixes, InferenceCheckpoint
 from pathlib import Path
 
 class TestSerialization:
     def test_single_prompt_info_serialization(self, tmp_path: Path):
-        sampled_table = pd.DataFrame({
-            "name": ["A", "B"],
-            "difficulty": [2.5, 4.0],
-        })
-
-        generated_prompt = GeneratedPrompt.generate(
+        generated_prompt = GeneratedPrompt(
             query="What is the difficulty?",
-            sampled_table=sampled_table,
-            augmentation="These pieces are not that hard."
+            sampled_table="this is a table",
+            augmentation="These pieces are not that hard.",
+            prompt="The full prompt"
         )
 
         prompt_information = PromptInformation(
@@ -37,13 +31,11 @@ class TestSerialization:
             PromptInformation(
                 id=1,
                 llm_id="google/gemma-2-2b-it",
-                generated_prompt=GeneratedPrompt.generate(
+                generated_prompt=GeneratedPrompt(
                     query="What is the difficulty?",
-                    sampled_table=pd.DataFrame({
-                        "name": ["A", "B"],
-                        "difficulty": [2.5, 4.0],
-                    }),
-                    augmentation="These pieces are not that hard."
+                    sampled_table="Table 1",
+                    augmentation="These pieces are not that hard.",
+                    prompt="Prompt 1"
                 ),
                 query_token_count=5,
                 table_token_count=20,
@@ -53,13 +45,11 @@ class TestSerialization:
             PromptInformation(
                 id=2,
                 llm_id="google/gemma-2-2b-it",
-                generated_prompt=GeneratedPrompt.generate(
+                generated_prompt=GeneratedPrompt(
                     query="Predict the grade.",
-                    sampled_table=pd.DataFrame({
-                        "name": ["A", "B"],
-                        "difficulty": [5.5, 6.0],
-                    }),
-                    augmentation="These pieces are moderately difficult."
+                    sampled_table="Table 2",
+                    augmentation="These pieces are moderately difficult.",
+                    prompt="Prompt 2"
                 ),
                 query_token_count=4,
                 table_token_count=20,
@@ -69,13 +59,11 @@ class TestSerialization:
             PromptInformation(
                 id=3,
                 llm_id="google/gemma-2-2b-it",
-                generated_prompt=GeneratedPrompt.generate(
+                generated_prompt=GeneratedPrompt(
                     query="Estimate the difficulty.",
-                    sampled_table=pd.DataFrame({
-                        "name": ["A", "B", "C"],
-                        "difficulty": [9.44, 10, 8],
-                    }),
-                    augmentation="These pieces are quite difficult."
+                    sampled_table="Table 3",
+                    augmentation="These pieces are quite difficult.",
+                    prompt="Prompt 3"
                 ),
                 query_token_count=4,
                 table_token_count=20,
@@ -98,13 +86,11 @@ class TestSerialization:
         prompt_information = PromptInformation(
             id=1,
             llm_id="google/gemma-2-2b-it",
-            generated_prompt=GeneratedPrompt.generate(
+            generated_prompt=GeneratedPrompt(
                 query="What is the difficulty?",
-                sampled_table=pd.DataFrame({
-                    "name": ["A", "B"],
-                    "difficulty": [2.5, 4.0],
-                }),
-                augmentation="These pieces are not that hard."
+                sampled_table="table",
+                augmentation="These pieces are not that hard.",
+                prompt="this is a prompt"
             ),
             query_token_count=5,
             table_token_count=20,
@@ -138,13 +124,11 @@ class TestSerialization:
         prompt_information = PromptInformation(
             id=1,
             llm_id="google/gemma-2-2b-it",
-            generated_prompt=GeneratedPrompt.generate(
+            generated_prompt=GeneratedPrompt(
                 query="What is the difficulty?",
-                sampled_table=pd.DataFrame({
-                    "name": ["A", "B"],
-                    "difficulty": [2.5, 4.0],
-                }),
-                augmentation="These pieces are not that hard."
+                sampled_table="table",
+                augmentation="These pieces are not that hard.",
+                prompt="this is a prompt"
             ),
             query_token_count=5,
             table_token_count=20,
@@ -171,13 +155,11 @@ class TestSerialization:
                 prompt_information=PromptInformation(
                     id=1,
                     llm_id="google/gemma-2-2b-it",
-                    generated_prompt=GeneratedPrompt.generate(
+                    generated_prompt=GeneratedPrompt(
                         query="What is the difficulty?",
-                        sampled_table=pd.DataFrame({
-                            "name": ["A", "B"],
-                            "difficulty": [2.5, 4.0],
-                        }),
-                        augmentation="These pieces are not that hard."
+                        sampled_table="table 1",
+                        augmentation="These pieces are not that hard.",
+                        prompt="prompt 1"
                     ),
                     query_token_count=5,
                     table_token_count=20,
@@ -193,13 +175,11 @@ class TestSerialization:
                 prompt_information=PromptInformation(
                     id=2,
                     llm_id="google/gemma-2-2b-it",
-                    generated_prompt=GeneratedPrompt.generate(
+                    generated_prompt=GeneratedPrompt(
                         query="What is the difficulty?",
-                        sampled_table=pd.DataFrame({
-                            "name": ["C", "D"],
-                            "difficulty": [6.5, 7],
-                        }),
-                        augmentation="These pieces somewhat hard."
+                        sampled_table="table 2",
+                        augmentation="These pieces somewhat hard.",
+                        prompt="prompt 2"
                     ),
                     query_token_count=5,
                     table_token_count=20,
@@ -215,13 +195,11 @@ class TestSerialization:
                 prompt_information=PromptInformation(
                     id=3,
                     llm_id="google/gemma-2-2b-it",
-                    generated_prompt=GeneratedPrompt.generate(
+                    generated_prompt=GeneratedPrompt(
                         query="What is the difficulty?",
-                        sampled_table=pd.DataFrame({
-                            "name": ["E", "F"],
-                            "difficulty": [9.5, 10],
-                        }),
-                        augmentation="These pieces are really hard."
+                        sampled_table="table 3",
+                        augmentation="These pieces are really hard.",
+                        prompt="prompt 3"
                     ),
                     query_token_count=5,
                     table_token_count=20,
@@ -257,22 +235,20 @@ class TestSerialization:
 
     def test_unique_prefixes_add(self):
         unique_prefixes = UniquePrefixes({"prefix 1", "prexix 2", "prefix 3"})
-        unique_prefixes.add("table", "augmentation")
+        unique_prefixes.add("this is a prefix")
         assert len(unique_prefixes.prefixes) == 4
-        assert generate_prefix("table", "augmentation") in unique_prefixes.prefixes
+        assert "this is a prefix" in unique_prefixes.prefixes
 
     def test_inference_checkpoint_serialization(self, tmp_path: Path):
         prompts_file = str(tmp_path / "prompts.jsonl")
         prompt_information = PromptInformation(
             id=1,
             llm_id="google/gemma-2-2b-it",
-            generated_prompt=GeneratedPrompt.generate(
+            generated_prompt=GeneratedPrompt(
                 query="What is the difficulty?",
-                sampled_table=pd.DataFrame({
-                    "name": ["A", "B"],
-                    "difficulty": [2.5, 4.0],
-                }),
-                augmentation="These pieces are not that hard."
+                sampled_table="table",
+                augmentation="These pieces are not that hard.",
+                prompt="this is a prompt"
             ),
             query_token_count=5,
             table_token_count=20,
@@ -319,7 +295,7 @@ class TestSerialization:
         assert loaded_checkpoint._prompts_file == checkpoint._prompts_file
         assert loaded_checkpoint._prefixes_file == checkpoint._prefixes_file
 
-        assert loaded_checkpoint.prompt_informations == checkpoint.prompt_informations
+        assert loaded_checkpoint.prompts == checkpoint.prompts
         assert loaded_checkpoint.unique_prefixes == checkpoint.unique_prefixes
 
         assert loaded_checkpoint.completed_ids == checkpoint.completed_ids
@@ -329,13 +305,11 @@ class TestSerialization:
         prompt_information = PromptInformation(
             id=1,
             llm_id="google/gemma-2-2b-it",
-            generated_prompt=GeneratedPrompt.generate(
+            generated_prompt=GeneratedPrompt(
                 query="What is the difficulty?",
-                sampled_table=pd.DataFrame({
-                    "name": ["A", "B"],
-                    "difficulty": [2.5, 4.0],
-                }),
-                augmentation="These pieces are not that hard."
+                sampled_table="table",
+                augmentation="These pieces are not that hard.",
+                prompt="this is a prompt"
             ),
             query_token_count=5,
             table_token_count=20,

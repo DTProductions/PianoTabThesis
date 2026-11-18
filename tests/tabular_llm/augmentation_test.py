@@ -1,9 +1,8 @@
-from inference_pipeline.llm import TransformersLLMClient
 import pandas as pd
-from inference_pipeline.augmentation import TableAugmenter
+from tabular_llm.augmentation.impl.statistics_augmenter import StatisticsTableAugmenter
 import pytest
 import json
-from inference_pipeline.augmentation import ColumnStatistics
+from tabular_llm.augmentation.impl.statistics_augmenter import ColumnStatistics
 
 class TestColumnStatistics:
     def test_column_statistics_with_distinct_int_inputs(self):
@@ -47,11 +46,7 @@ class TestColumnStatistics:
         assert statistics.change_rate == pytest.approx(0)
 
 class TestTableAugmenter:
-    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it", "Qwen/Qwen3-4B-Instruct-2507", "mistralai/Mistral-7B-Instruct-v0.2"])
-    def test_prefix_text(self, model: str):
-        llm_client = TransformersLLMClient(model_id=model)
-        augmenter = TableAugmenter(llm_client)
-
+    def test_prefix_text(self):
         data = [
             [1, 2, 3, 4, 5],
             [6, 7, 8, 9, 10],
@@ -61,14 +56,10 @@ class TestTableAugmenter:
         ]
 
         df = pd.DataFrame(data)
+        augmenter = StatisticsTableAugmenter(df)
+        assert augmenter.augment().startswith("augmentation info for the table:\n")
 
-        assert augmenter.augment(df, 8000).startswith("augmentation info for the table:\n")
-
-    @pytest.mark.parametrize("model", ["google/gemma-2-2b-it", "Qwen/Qwen3-4B-Instruct-2507", "mistralai/Mistral-7B-Instruct-v0.2"])
-    def test_statistics_serialization(self, model: str):
-        llm_client = TransformersLLMClient(model_id=model)
-        augmenter = TableAugmenter(llm_client)
-
+    def test_statistics_serialization(self):
         data = [
             [1, 2, 3, 4, 5],
             [6, 7, 8, 9, 10],
@@ -81,8 +72,10 @@ class TestTableAugmenter:
             data,
             columns=["feature_a", "feature_b", "feature_c", "feature_d", "feature_e"]
         )
+    
+        augmenter = StatisticsTableAugmenter(df)
 
-        augmentation = augmenter.augment(df, 8000)
+        augmentation = augmenter.augment()
 
         json_part = augmentation.removeprefix("augmentation info for the table:\n")
         parsed_json = json.loads(json_part)

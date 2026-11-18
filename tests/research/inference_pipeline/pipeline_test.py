@@ -1,5 +1,5 @@
-from inference_pipeline.orchestrator import Pipeline
-from inference_pipeline.serialization import PromptInformation, InferenceCheckpoint, UniquePrefixes, ResponseInformation
+from research.inference_pipeline.orchestrator import Pipeline
+from research.inference_pipeline.serialization import PromptInformation, InferenceCheckpoint, UniquePrefixes, ResponseInformation
 from pathlib import Path
 import pandas as pd
 import pytest
@@ -119,7 +119,7 @@ class TestPipeline:
         loaded_checkpoint = InferenceCheckpoint.load(str(checkpoint_output))
         assert loaded_checkpoint.model_id == pipeline.model_id
         assert len(loaded_checkpoint.completed_ids) == 0
-        assert loaded_checkpoint.prompt_informations == loaded_prompts
+        assert loaded_checkpoint.prompts == loaded_prompts
         assert loaded_checkpoint.unique_prefixes == loaded_prefixes
         assert loaded_checkpoint._prefixes_file == str(prefixes_output)
         assert loaded_checkpoint._prompts_file == str(prompts_output)
