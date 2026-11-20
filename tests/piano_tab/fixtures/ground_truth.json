@@ -1,0 +1,67 @@
+
+[
+  {
+    "name": "Grieg E.Arietta (Lyric Pieces Op 12 No 1)",
+    "difficulty": 5,
+    "expected": {
+      "non_quantized": {
+        "playing_speed": 0.79887,
+        "pitch_entropy": 4.57228,
+        "average_pitch": 63.3423,
+        "pitch_range": 40,
+        "BPM": 120,
+        "average_note_duration": 1.59774,
+        "shortest_rhythm_value": 0.00781,
+        "duration_deviation": 0.86569,
+        "pitch_value_deviation": 9.23347,
+        "pitch_class_deviation": 3.31262,
+        "key_signature": -3
+      },
+      "quantized": {
+        "playing_speed": 0.76063,
+        "pitch_entropy": 4.57984,
+        "average_pitch": 63.28534,
+        "pitch_range": 40,
+        "BPM": 120,
+        "average_note_duration": 1.52127,
+        "shortest_rhythm_value": 0.0625,
+        "duration_deviation": 0.97266,
+        "pitch_value_deviation": 9.37272,
+        "pitch_class_deviation": 3.29733,
+        "key_signature": -3
+      }
+    }
+  },
+  {
+    "name": "Bach J.S.2-Part Invention No 1 in C major BWV 772",
+    "difficulty": 4,
+    "expected": {
+      "non_quantized": {
+        "playing_speed": 0.29501,
+        "pitch_entropy": 4.65615,
+        "average_pitch": 65.59743,
+        "pitch_range": 46,
+        "BPM": 120,
+        "average_note_duration": 0.59002,
+        "shortest_rhythm_value": 0.00781,
+        "duration_deviation": 0.34113,
+        "pitch_value_deviation": 9.23855,
+        "pitch_class_deviation": 3.52156,
+        "key_signature": 0
+      },
+      "quantized": {
+        "playing_speed": 0.32292,
+        "pitch_entropy": 4.67175,
+        "average_pitch": 65.52407,
+        "pitch_range": 46,
+        "BPM": 120,
+        "average_note_duration": 0.64583,
+        "shortest_rhythm_value": 0.0625,
+        "duration_deviation": 0.34758,
+        "pitch_value_deviation": 9.32705,
+        "pitch_class_deviation": 3.52799,
+        "key_signature": 0
+      }
+    }
+  }
+]
