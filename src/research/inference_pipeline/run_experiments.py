@@ -9,7 +9,7 @@ DATASET = PianoTabDataset(PROJECT_ROOT / "dataset")
 
 def parse_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["initialize", "resume", "join"], required=True)
+    parser.add_argument("command", choices=["initialize", "resume", "join"])
     parser.add_argument("--model", choices=["gemma2", "qwen3", "mistral"], required=False)
     parser.add_argument("--fold", type=int, choices=range(DATASET.folds), required=False)
     return parser.parse_args()
