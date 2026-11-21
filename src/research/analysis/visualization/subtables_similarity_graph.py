@@ -5,6 +5,7 @@ import argparse
 from research.analysis.integration.results_provider import ResultsProvider
 from research.analysis.constants import LLMId
 from typing import Literal
+from research.analysis.visualization.constants import GRAPHICS_DIR
 
 RESULTS_PROVIDER = ResultsProvider()
 
@@ -53,7 +54,7 @@ def plot_model_fold_similarities(lang: Literal["pt", "en"]) -> None:
         ax.legend(title="Model", bbox_to_anchor=(1.05, 1), loc='upper left', borderaxespad=0)
 
     fig.tight_layout()
-    plt.show()
+    plt.savefig(GRAPHICS_DIR / "subtables_similarity.pdf", dpi=300, bbox_inches="tight", format="pdf")
 
 def parse_args():
     parser = argparse.ArgumentParser()

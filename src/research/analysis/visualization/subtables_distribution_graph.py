@@ -5,6 +5,7 @@ import numpy as np
 from matplotlib.ticker import MaxNLocator
 import argparse
 from research.analysis.integration.results_provider import ResultsProvider
+from research.analysis.visualization.constants import GRAPHICS_DIR
 
 RESULTS_PROVIDER = ResultsProvider()
 DIFFICULTIES = range(11)
@@ -60,7 +61,7 @@ def generate_distribution_graph(models_difficulties: dict[str, list[int]], lang:
     ax.legend()
 
     fig.tight_layout()
-    plt.show()
+    plt.savefig(GRAPHICS_DIR / "subtables_distribution.pdf", dpi=300, bbox_inches="tight", format="pdf")
 
 def parse_args():
     parser = argparse.ArgumentParser()

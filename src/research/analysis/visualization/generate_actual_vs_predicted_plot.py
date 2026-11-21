@@ -2,13 +2,15 @@ import matplotlib.pyplot as plt
 import argparse
 from collections import Counter
 from research.analysis.integration.results_provider import ResultsProvider
+from pathlib import Path
+from research.analysis.visualization.constants import GRAPHICS_DIR
 
 RESULTS_PROVIDER = ResultsProvider()
 
 def linear_interpolation(x1: float, y1: float, x2: float, y2: float, x: float) -> float:
     return y1 + ((x - x1) * (y2 - y1)) / (x2 - x1)
 
-def generate_actual_vs_predicted_plot(expected: list[float], predicted: list[float], model: str, lang: str) -> None:
+def generate_actual_vs_predicted_plot(expected: list[float], predicted: list[float], model: str, lang: str, save_path: Path) -> None:
     counts = Counter(zip(expected, predicted))
 
     min_count = min(counts.values())
@@ -20,7 +22,10 @@ def generate_actual_vs_predicted_plot(expected: list[float], predicted: list[flo
     for point in counts:
         x_coords.append(point[0])
         y_coords.append(point[1])
-        size = linear_interpolation(min_count, 10, max_count, 500, counts[point])
+        if min_count == max_count:
+            size = 10
+        else:
+            size = linear_interpolation(min_count, 10, max_count, 500, counts[point])
         sizes.append(size)
 
     plt.scatter(x_coords, y_coords, s=sizes, color="steelblue", alpha=1)
@@ -40,7 +45,7 @@ def generate_actual_vs_predicted_plot(expected: list[float], predicted: list[flo
         plt.ylabel("Predicted Difficulty")
         plt.title(f"Actual vs. Predicted Difficulty ({model})")
 
-    plt.show()
+    plt.savefig(save_path, dpi=300, bbox_inches="tight", format="pdf")
 
 def expected_predicted_responses(llm: str, fold: int) -> tuple[list[float], list[float]]:
     '''Loads all predictions from LLM responses and matches them to their respective expected values.
@@ -107,7 +112,6 @@ def load_actual_and_predicted_across_folds(model: str, within_one=False) -> tupl
 
     return (all_predicted, all_expected)
 
-
 def load_autogluon_predictions(preset: str, fold: int) -> tuple[list[float], list[float]]:
     '''Loads non quantized autogluon (predicted, expected) pairs for a specific preset and fold.'''
     all_predicted = []
@@ -118,10 +122,7 @@ def load_autogluon_predictions(preset: str, fold: int) -> tuple[list[float], lis
         all_predicted.append(predicted)
         all_expected.append(expected)
 
-    all_predicted.extend(predicted)
-    all_expected.extend(expected)
     return (all_predicted, all_expected)
-
 
 def load_autogluon_predictions_across_folds(preset: str) -> tuple[list[float], list[float]]:
     '''Loads non quantized autogluon (predicted, expected) pairs for a specific preset across all folds.'''
@@ -178,10 +179,12 @@ def main():
     if args.model == "autogluon":
         if args.fold is not None:
             predicted, expected = load_autogluon_predictions(preset=args.preset, fold=args.fold)
+            save_path = GRAPHICS_DIR / "actual_vs_predicted" / f"actual_vs_predicted_autogluon_{args.preset}_fold_{args.fold}.pdf"
         else:
             predicted, expected = load_autogluon_predictions_across_folds(args.preset)
+            save_path = GRAPHICS_DIR / "actual_vs_predicted" / f"actual_vs_predicted_autogluon_{args.preset}_all_folds.pdf"
 
-        generate_actual_vs_predicted_plot(expected, predicted, "AutoGluon", args.lang)
+        generate_actual_vs_predicted_plot(expected, predicted, "AutoGluon", args.lang, save_path)
         return
 
     MODEL_NAMES = {
@@ -193,11 +196,13 @@ def main():
     if args.fold is not None:
         print(f"Loading Responses from fold {args.fold}")
         predicted, expected = expected_predicted_responses(llm=args.model, fold=args.fold)
+        save_path = GRAPHICS_DIR / "actual_vs_predicted" / f"actual_vs_predicted_{MODEL_NAMES[args.model]}_fold_{args.fold}.pdf"
     else:
         print("Loading all folds")
         predicted, expected = load_actual_and_predicted_across_folds(args.model, within_one=args.within_1)
+        save_path = GRAPHICS_DIR / "actual_vs_predicted" / f"actual_vs_predicted_{MODEL_NAMES[args.model]}_all_folds.pdf"
 
-    generate_actual_vs_predicted_plot(expected, predicted, MODEL_NAMES[args.model], args.lang)
+    generate_actual_vs_predicted_plot(expected, predicted, MODEL_NAMES[args.model], args.lang, save_path)
 
 if __name__ == "__main__":
     main()

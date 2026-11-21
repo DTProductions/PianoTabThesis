@@ -1,8 +1,8 @@
 import matplotlib.pyplot as plt
-from research.config.project_constants import PROJECT_ROOT
 from research.analysis.integration.results_provider import ResultsProvider
 from typing import Literal
 import argparse
+from research.analysis.visualization.constants import GRAPHICS_DIR
 
 RESULTS_PROVIDER = ResultsProvider()
 
@@ -28,9 +28,8 @@ def display_duration_histogram(lang: Literal["pt", "en"], bins=100, to_max=False
         plt.title("Note Durations")
 
     plt.ticklabel_format(style="plain", axis="y")
-    NOTE_DURATION_HISTOGRAM_PATH = PROJECT_ROOT / "graphics" / "durations_histogram.png"
-    plt.savefig(NOTE_DURATION_HISTOGRAM_PATH)
-    plt.show()
+
+    plt.savefig(GRAPHICS_DIR / "durations_histogram.pdf", dpi=300, bbox_inches="tight", format="pdf")
 
 def parse_args():
     parser = argparse.ArgumentParser()

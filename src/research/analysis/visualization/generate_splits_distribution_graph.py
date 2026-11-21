@@ -2,10 +2,12 @@ import matplotlib.pyplot as plt
 import argparse
 from typing import Literal
 from research.analysis.integration.results_provider import ResultsProvider
+from pathlib import Path
+from research.analysis.visualization.constants import GRAPHICS_DIR
 
 RESULTS_PROVIDER = ResultsProvider()
 
-def display_split_distribution_graph(fold: int, train: bool, lang: Literal["pt", "en"]) -> None:
+def display_split_distribution_graph(fold: int, train: bool, lang: Literal["pt", "en"], save_path: Path) -> None:
     if train:
         loaded_df = RESULTS_PROVIDER.dataset.get_train_split(fold=fold, quantized=False)
     else:
@@ -28,9 +30,9 @@ def display_split_distribution_graph(fold: int, train: bool, lang: Literal["pt",
         plt.title(f"{"Train" if train else "Test"} Split Difficulty Distribution")
 
     plt.xticks(range(11))
-    plt.show()
+    plt.savefig(save_path, dpi=300, bbox_inches="tight", format="pdf")
 
-def display_multifold_distribution_graph(lang: Literal["pt", "en"], train: bool) -> None:
+def display_multifold_distribution_graph(lang: Literal["pt", "en"], train: bool, save_path: Path) -> None:
     BAR_WIDTH = 0.15
 
     plt.figure(figsize=(9, 6))
@@ -66,7 +68,7 @@ def display_multifold_distribution_graph(lang: Literal["pt", "en"], train: bool)
     plt.xticks(range(11))
     plt.legend()
     plt.tight_layout()
-    plt.show()
+    plt.savefig(save_path, dpi=300, bbox_inches="tight", format="pdf")
 
 def parse_args():
     parser = argparse.ArgumentParser()
@@ -90,11 +92,17 @@ def main():
     args = parse_args()
 
     if args.fold is None:
-        display_multifold_distribution_graph(lang=args.lang, train=True)
-        display_multifold_distribution_graph(lang=args.lang, train=False)
+        train_save_path = GRAPHICS_DIR / "split_distribution" / f"multisplit_train_split_distribution.pdf"
+        test_save_path = GRAPHICS_DIR / "split_distribution" / f"multisplit_test_split_distribution.pdf"
+
+        display_multifold_distribution_graph(lang=args.lang, train=True, save_path=train_save_path)
+        display_multifold_distribution_graph(lang=args.lang, train=False, save_path=test_save_path)
     else:
-        display_split_distribution_graph(fold=args.fold, train=True, lang=args.lang)
-        display_split_distribution_graph(fold=args.fold, train=False, lang=args.lang)
+        train_save_path = GRAPHICS_DIR / "split_distribution" / f"fold_{args.fold}_train_split_distribution.pdf"
+        test_save_path = GRAPHICS_DIR / "split_distribution" / f"fold_{args.fold}_test_split_distribution.pdf"
+
+        display_split_distribution_graph(fold=args.fold, train=True, lang=args.lang, save_path=train_save_path)
+        display_split_distribution_graph(fold=args.fold, train=False, lang=args.lang, save_path=test_save_path)
 
 if __name__ == "__main__":
     main()
