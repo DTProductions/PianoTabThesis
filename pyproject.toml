@@ -3,7 +3,7 @@ requires = ["hatchling >= 1.26"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/feature_extraction", "src/inference_pipeline"]
+packages = ["src/llm_engine", "src/piano_tab", "src/research", "src/tabular_llm"]
 
 [project]
 name = "piano_inference"
