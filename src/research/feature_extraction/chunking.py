@@ -6,7 +6,7 @@ def chunk_dataset(midi_dir: Path | str) -> None:
     '''Chunk midi dataset to facilitate concurrent processing'''
     midi_dir = Path(midi_dir)
 
-    midi_files = [path for path in midi_dir.iterdir() if path.is_file()]
+    midi_files = [path for path in midi_dir.iterdir() if path.is_file() and path.suffix == ".mid"]
     midi_files.sort()
 
     current_chunk = 1
