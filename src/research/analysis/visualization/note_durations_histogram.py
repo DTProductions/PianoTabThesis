@@ -21,7 +21,7 @@ def display_duration_histogram(lang: Literal["pt", "en"], bins=100, to_max=False
     if lang == "pt":
         plt.xlabel("Duração (semínimas)")
         plt.ylabel("Número de Ocorrências")
-        plt.title("Distribuição das Durações das Notas no Dataset PianoSyllabus")
+        plt.title("Distribuição das Durações das Notas no Dataset Piano Syllabus")
     else:
         plt.xlabel("Note Duration (quarter notes)")
         plt.ylabel("Notes")
