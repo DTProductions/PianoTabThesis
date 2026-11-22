@@ -6,6 +6,7 @@ from research.analysis.integration.results_provider import ResultsProvider
 from research.analysis.constants import LLMId
 from typing import Literal
 from research.analysis.visualization.constants import GRAPHICS_DIR
+from matplotlib.ticker import FuncFormatter
 
 RESULTS_PROVIDER = ResultsProvider()
 
@@ -39,6 +40,8 @@ def plot_model_fold_similarities(lang: Literal["pt", "en"]) -> None:
         ax.bar(x + i * BAR_WIDTH, similarities[model], BAR_WIDTH, label=MODEL_LABELS[model], color=COLORS[i])
 
     if lang == "pt":
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:.2f}".replace(".", ",")))
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:.2f}".replace(".", ",")))
         ax.set_xlabel("Combinação de Splits")
         ax.set_ylabel("Similaridade Média de Jaccard")
         ax.set_title("Similaridade Média Entre Subtabelas por Modelo e Combinação de Splits")
