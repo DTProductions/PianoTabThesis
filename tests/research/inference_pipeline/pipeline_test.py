@@ -246,7 +246,7 @@ class TestPipeline:
                 prediction = float(loaded_response.response)
                 assert loaded_response.predicted_number == pytest.approx(prediction)
             except ValueError:
-                assert loaded_response.predicted_number == None
+                assert loaded_response.predicted_number is None
 
     @pytest.mark.parametrize("model", ["google/gemma-2-2b-it", "Qwen/Qwen3-4B-Instruct-2507", "mistralai/Mistral-7B-Instruct-v0.2"])
     def test_resume_checkpoint_multiple_times(self, model: str, tmp_path):
@@ -378,4 +378,4 @@ class TestPipeline:
                 prediction = float(loaded_response.response)
                 assert loaded_response.predicted_number == pytest.approx(prediction)
             except ValueError:
-                assert loaded_response.predicted_number == None
+                assert loaded_response.predicted_number is None

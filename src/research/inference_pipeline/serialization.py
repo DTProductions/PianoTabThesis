@@ -213,7 +213,7 @@ class UniquePrefixes:
 
     def __init__(self, prefixes: set[str]=None):
         '''A new set is used if **prefixes=None**.'''
-        if prefixes == None:
+        if prefixes is None:
             self.prefixes = set()
         else:
             self.prefixes = prefixes

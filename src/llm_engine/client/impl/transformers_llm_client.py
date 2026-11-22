@@ -114,7 +114,7 @@ class TransformersLLMClient(LLMClient):
 
         common_prefix = self.find_common_prefix(templated_prompts)
 
-        if save_path != None:
+        if save_path is not None:
             saved_info = {"templated_prefix": common_prefix, "templated_prefix_token_count": len(common_prefix)}
             with open(save_path, "w", encoding="utf-8") as tokens_file:
                 json.dump(saved_info, tokens_file, ensure_ascii=False, indent=4)

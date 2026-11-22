@@ -146,5 +146,5 @@ class Pipeline:
                 print(f"{datetime.now().strftime("%H:%M:%S")}\tid {prompt_info.id} processed")
 
                 processed_items_count += 1
-                if max_items != None and processed_items_count >= max_items:
+                if max_items is not None and processed_items_count >= max_items:
                     return

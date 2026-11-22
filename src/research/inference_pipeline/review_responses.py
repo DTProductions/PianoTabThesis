@@ -25,7 +25,7 @@ def review_heuristic_failures(joined_responses: str | Path, output: str | Path) 
         if response.prompt_information.id in processed_ids:
             continue
 
-        if response.predicted_number == None:
+        if response.predicted_number is None:
             if response.response in string_number_mappings:
                 response.predicted_number = string_number_mappings[response.response]
             else:

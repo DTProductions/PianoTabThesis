@@ -118,7 +118,7 @@ class TestSerialization:
             llm_id="google/gemma-2-2b-it"
         )
 
-        assert response_information.predicted_number == None
+        assert response_information.predicted_number is None
 
     def test_single_response_info_serialization(self, tmp_path: Path):
         prompt_information = PromptInformation(
