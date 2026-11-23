@@ -7,3 +7,5 @@ dataset/
 extraction.log
 graphics/
 results/
+*.mid
+*.txt
