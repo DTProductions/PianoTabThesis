@@ -188,7 +188,7 @@ def main():
         return
 
     MODEL_NAMES = {
-        "gemma2": "gemma-2-2b-it",
+        "gemma2": "Gemma2-2b-it",
         "qwen3": "Qwen3-4B-Instruct-2507",
         "mistral": "Mistral-7B-Instruct-v0.2"
     }

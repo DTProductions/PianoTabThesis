@@ -59,7 +59,7 @@ def display_multifold_distribution_graph(lang: Literal["pt", "en"], train: bool,
     if lang == "pt":
         plt.xlabel("Dificuldade")
         plt.ylabel("Quantidade de Músicas")
-        plt.title(f"Distribuição Dos Splits de {"Treinamento" if train else "Teste"}")
+        plt.title(f"Distribuição dos Splits de {"Treinamento" if train else "Teste"}")
     else:
         plt.xlabel("Difficulty")
         plt.ylabel("Pieces")
