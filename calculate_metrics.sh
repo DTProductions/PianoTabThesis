@@ -93,6 +93,11 @@ python src/research/analysis/statistics/calculate_metrics.py --predictor gemma2 
 python src/research/analysis/statistics/calculate_metrics.py --predictor qwen3 >> ./metrics/cross_validation/llm_cross_val_metrics.txt
 python src/research/analysis/statistics/calculate_metrics.py --predictor mistral >> ./metrics/cross_validation/llm_cross_val_metrics.txt
 
+# Calculate pessimistic cross validation metrics.
+python src/research/analysis/statistics/calculate_metrics.py --predictor gemma2 --pessimistic > ./metrics/cross_validation/pessimistic_llm_cross_val_metrics.txt
+python src/research/analysis/statistics/calculate_metrics.py --predictor qwen3 --pessimistic >> ./metrics/cross_validation/pessimistic_llm_cross_val_metrics.txt
+python src/research/analysis/statistics/calculate_metrics.py --predictor mistral --pessimistic >> ./metrics/cross_validation/pessimistic_llm_cross_val_metrics.txt
+
 # Calculate per fold validation metrics for gemma2
 python src/research/analysis/statistics/calculate_metrics.py --predictor gemma2 --fold 0 > ./metrics/fold/gemma2.txt
 python src/research/analysis/statistics/calculate_metrics.py --predictor gemma2 --fold 1 >> ./metrics/fold/gemma2.txt
@@ -114,7 +119,26 @@ python src/research/analysis/statistics/calculate_metrics.py --predictor mistral
 python src/research/analysis/statistics/calculate_metrics.py --predictor mistral --fold 3 >> ./metrics/fold/mistral.txt
 python src/research/analysis/statistics/calculate_metrics.py --predictor mistral --fold 4 >> ./metrics/fold/mistral.txt
 
+# Calculate pessimistic per fold validation metrics for Gemma2
+python src/research/analysis/statistics/calculate_metrics.py --predictor gemma2 --fold 0 --pessimistic > ./metrics/fold/pessimistic_gemma2.txt
+python src/research/analysis/statistics/calculate_metrics.py --predictor gemma2 --fold 1 --pessimistic >> ./metrics/fold/pessimistic_gemma2.txt
+python src/research/analysis/statistics/calculate_metrics.py --predictor gemma2 --fold 2 --pessimistic >> ./metrics/fold/pessimistic_gemma2.txt
+python src/research/analysis/statistics/calculate_metrics.py --predictor gemma2 --fold 3 --pessimistic >> ./metrics/fold/pessimistic_gemma2.txt
+python src/research/analysis/statistics/calculate_metrics.py --predictor gemma2 --fold 4 --pessimistic >> ./metrics/fold/pessimistic_gemma2.txt
 
+# Calculate pessimistic per fold validation metrics for Qwen3
+python src/research/analysis/statistics/calculate_metrics.py --predictor qwen3 --fold 0 --pessimistic > ./metrics/fold/pessimistic_qwen3.txt
+python src/research/analysis/statistics/calculate_metrics.py --predictor qwen3 --fold 1 --pessimistic >> ./metrics/fold/pessimistic_qwen3.txt
+python src/research/analysis/statistics/calculate_metrics.py --predictor qwen3 --fold 2 --pessimistic >> ./metrics/fold/pessimistic_qwen3.txt
+python src/research/analysis/statistics/calculate_metrics.py --predictor qwen3 --fold 3 --pessimistic >> ./metrics/fold/pessimistic_qwen3.txt
+python src/research/analysis/statistics/calculate_metrics.py --predictor qwen3 --fold 4 --pessimistic >> ./metrics/fold/pessimistic_qwen3.txt
+
+# Calculate pessimistic per fold validation metrics for Mistral
+python src/research/analysis/statistics/calculate_metrics.py --predictor mistral --fold 0 --pessimistic > ./metrics/fold/pessimistic_mistral.txt
+python src/research/analysis/statistics/calculate_metrics.py --predictor mistral --fold 1 --pessimistic >> ./metrics/fold/pessimistic_mistral.txt
+python src/research/analysis/statistics/calculate_metrics.py --predictor mistral --fold 2 --pessimistic >> ./metrics/fold/pessimistic_mistral.txt
+python src/research/analysis/statistics/calculate_metrics.py --predictor mistral --fold 3 --pessimistic >> ./metrics/fold/pessimistic_mistral.txt
+python src/research/analysis/statistics/calculate_metrics.py --predictor mistral --fold 4 --pessimistic >> ./metrics/fold/pessimistic_mistral.txt
 
 # Calculate baseline's cross validation metrics
 python src/research/analysis/statistics/calculate_metrics.py --predictor mode_predictor > ./metrics/cross_validation/baseline_cross_val_metrics.txt

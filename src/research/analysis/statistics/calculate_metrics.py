@@ -67,6 +67,26 @@ def llm_cross_validation(predictor: LLMId) -> None:
     results = cross_validate(evaluators)
     print_cross_validation_metrics(results, predictor)
 
+def pessimistic_llm_cross_validation(predictor: LLMId) -> None:
+    evaluators = []
+    for fold in range(RESULTS_PROVIDER.dataset.folds):
+        predictions = RESULTS_PROVIDER.get_llm_predictions(predictor, fold)
+
+        pessimistic_predictions = []
+        for predicted, expected in predictions:
+            if predicted is None and expected <= 5:
+                pessimistic_predictions.append((10, expected))
+            elif predicted is None and expected > 5:
+                pessimistic_predictions.append((0, expected))
+            else:
+                pessimistic_predictions.append((predicted, expected))
+
+        evaluator = MetricsEvaluator(pessimistic_predictions)
+        evaluators.append(evaluator)
+
+    results = cross_validate(evaluators)
+    print_cross_validation_metrics(results, f"{predictor} - Pessimistic")
+
 def autogluon_cross_validation(predictor: AutogluonPredictorIds, preset: AutogluonPresets) -> None:
     autogluon_evaluators = []
     for fold in range(RESULTS_PROVIDER.dataset.folds):
@@ -113,6 +133,23 @@ def llm_single_fold(predictor: LLMId, fold: int) -> None:
     
     print_fold_metrics(fold_metrics, f"{predictor} Fold {fold}")
 
+def pessimistic_llm_single_fold(predictor: LLMId, fold: int) -> None:
+    predictions = RESULTS_PROVIDER.get_llm_predictions(predictor, fold)
+
+    pessimistic_predictions = []
+    for predicted, expected in predictions:
+        if predicted is None and expected <= 5:
+            pessimistic_predictions.append((10, expected))
+        elif predicted is None and expected > 5:
+            pessimistic_predictions.append((0, expected))
+        else:
+            pessimistic_predictions.append((predicted, expected))
+
+    evaluator = MetricsEvaluator(pessimistic_predictions)
+    fold_metrics = FoldMetrics.from_evaluator(evaluator)
+    
+    print_fold_metrics(fold_metrics, f"{predictor} - Pessimistic - Fold {fold}")
+
 def parse_args():
     parser = argparse.ArgumentParser()
 
@@ -143,6 +180,8 @@ def parse_args():
         required=False,
     )
 
+    parser.add_argument('--pessimistic', action='store_true')
+
     return parser.parse_args()
 
 def main() -> None:
@@ -159,6 +198,8 @@ def main() -> None:
             baseline_cross_validation(args.predictor)
         elif args.predictor in ["autogluon", "autogluon_quantized"]:
             autogluon_cross_validation(args.predictor, args.preset)
+        elif args.pessimistic:
+            pessimistic_llm_cross_validation(args.predictor)
         else:
             llm_cross_validation(args.predictor)
     else:
@@ -168,6 +209,8 @@ def main() -> None:
             baseline_single_fold(args.predictor, args.fold)
         elif args.predictor in ["autogluon", "autogluon_quantized"]:
             autogluon_single_fold(args.predictor, args.fold, args.preset)
+        elif args.pessimistic:
+            pessimistic_llm_single_fold(args.predictor, args.fold)
         else:
             llm_single_fold(args.predictor, args.fold)
 
