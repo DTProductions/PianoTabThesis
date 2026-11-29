@@ -160,7 +160,7 @@ If you want to skip both Stages 1 and 2, you'll need to download both the prepar
 
 If you skipped Stage 1 and started from Stage 2, download **dataset.zip** from [Zenodo](https://zenodo.org/records/24360920) and extract it to the repository's root directory.
 
-If you started from Stage 1 or Stage 2 rather than downloading the pre-generated research artifacts, you will also need to download **subtables.zip** from [Zenodo](https://zenodo.org/records/24360920) and extract it to the repository's root directory. You won`t need to do this if you already downloaded the research artifacts using ```download_research_artifacts.py``, as the subtables are already included.
+If you started from Stage 1 or Stage 2 rather than downloading the pre-generated research artifacts, you will also need to download **subtables.zip** from [Zenodo](https://zenodo.org/records/24360920) and extract it to the repository's root directory. You won`t need to do this if you already downloaded the research artifacts using ```download_research_artifacts.py```, as the subtables are already included.
 
 ## Stage 3.1: Metric Calculation
 
