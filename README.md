@@ -42,7 +42,7 @@ PianoTabThesis/
 │       ├── sampling/        # Subtable sampling strategies
 │       └── storage/         # Vector storage and retrieval
 │
-├── subtables/               # Subtables selected for the LLMs' experiments
+├── subtables/               # Subtables selected by the experimental pipeline
 └── tests/                   # Integration and unit tests organized by package
 ```
 
@@ -148,7 +148,7 @@ To execute the quantized benchmarks: ```./run_quantized_autogluon_benchmark.sh e
 
 Replace **extreme** with the desired preset. Repeat the commands for all five presets to complete the experiments.
 
-The non-quantized results are stored under ```./results/autogluon/```, while the quantized ones are stored in ```results/autogluon_quantized/```, all organized by fold and preset.
+The non-quantized results are stored under ```./results/autogluon/```, while the quantized ones are stored in ```./results/autogluon_quantized/```, all organized by fold and preset.
 
 ## Stage 3: Evaluation
 
@@ -160,9 +160,11 @@ If you want to skip both Stages 1 and 2, you'll need to download both the prepar
 
 If you skipped Stage 1 and started from Stage 2, download **dataset.zip** from [Zenodo](https://zenodo.org/records/24360920) and extract it to the repository's root directory.
 
+If you started from Stage 1 or Stage 2 rather than downloading the pre-generated research artifacts, you will also need to download **subtables.zip** from [Zenodo](https://zenodo.org/records/24360920) and extract it to the repository's root directory. You won`t need to do this if you already downloaded the research artifacts using ```download_research_artifacts.py``, as the subtables are already included.
+
 ## Stage 3.1: Metric Calculation
 
-Once the LLM responses have been reviewed and the AutoGluon benchmarks have been completed, run: ```./calculate_metrics.sh```. This script calculates evaluation metrics for the LLMs, AutoGluon benchmarks, and trivial baselines, including both per-fold and cross-validation results. The generated reports are stored under metrics/, with separate directories for individual folds and cross-validation results.
+Once the LLM responses have been reviewed and the AutoGluon benchmarks have been completed, run: ```./calculate_metrics.sh```. This script calculates evaluation metrics for the LLMs, AutoGluon benchmarks, and trivial baselines, including both per-fold and cross-validation results. The generated reports are stored under ```./metrics/```, with separate directories for individual folds and cross-validation results.
 
 ## Stage 3.2: Visualization
 
